@@ -53,6 +53,7 @@ class _MethodTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -61,10 +62,10 @@ class _MethodTile extends StatelessWidget {
         height: 54,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryContainer : AppColors.surface,
+          color: isSelected ? cs.primaryContainer : cs.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.outlineVariant,
+            color: isSelected ? cs.primary : cs.outlineVariant,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -74,7 +75,7 @@ class _MethodTile extends StatelessWidget {
             Icon(
               icon,
               size: 20,
-              color: isSelected ? AppColors.onPrimaryContainer : AppColors.onSurfaceVariant,
+              color: isSelected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
             ),
             const SizedBox(width: 8),
             Text(
@@ -82,7 +83,7 @@ class _MethodTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: isSelected ? AppColors.onPrimaryContainer : AppColors.onSurface,
+                color: isSelected ? cs.onPrimaryContainer : cs.onSurface,
               ),
             ),
           ],
@@ -103,8 +104,9 @@ Future<void> showTransactionSuccessDialog({
     context: context,
     barrierDismissible: false,
     builder: (ctx) {
+      final cs = Theme.of(ctx).colorScheme;
       return Dialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: cs.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
@@ -116,33 +118,33 @@ Future<void> showTransactionSuccessDialog({
               Container(
                 width: 56,
                 height: 56,
-                decoration: const BoxDecoration(
-                  color: AppColors.successContainer,
+                decoration: BoxDecoration(
+                  color: cs.primaryContainer,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.check_circle,
-                  color: AppColors.primary,
+                  color: cs.primary,
                   size: 32,
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const Text(
+              Text(
                 'Transaction submitted successfully',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.onSurface,
+                  color: cs.onSurface,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 '$referenceLabel • Paid via ${paymentMethod.label}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppColors.onSurfaceVariant,
+                  color: cs.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -150,19 +152,19 @@ Future<void> showTransactionSuccessDialog({
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
+                  color: cs.surfaceContainer,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
-                  border: Border.all(color: AppColors.outlineVariant),
+                  border: Border.all(color: cs.outlineVariant),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Total Amount',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.onSurfaceVariant,
+                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     Text(
@@ -170,7 +172,7 @@ Future<void> showTransactionSuccessDialog({
                       style: AppTypography.tabular.copyWith(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: cs.primary,
                       ),
                     ),
                   ],

@@ -105,20 +105,19 @@ class _ProductSelectionScreenState extends State<ProductSelectionScreen> {
         products.where((p) => p.category == ProductCategory.others).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               widget.card.customerName,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             Text(
               '${widget.card.cardCode} • ${widget.card.mobileNumber ?? widget.card.courtNumber}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppColors.onSurfaceVariant,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -146,9 +145,9 @@ class _ProductSelectionScreenState extends State<ProductSelectionScreen> {
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -158,9 +157,9 @@ class _ProductSelectionScreenState extends State<ProductSelectionScreen> {
                 children: [
                   Text(
                     '$totalItems items selected',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.onSurfaceVariant,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   Text(
@@ -168,7 +167,7 @@ class _ProductSelectionScreenState extends State<ProductSelectionScreen> {
                     style: AppTypography.tabular.copyWith(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.onSurface,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -179,7 +178,7 @@ class _ProductSelectionScreenState extends State<ProductSelectionScreen> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: _busy ? null : () => _saveDraft(products),
-                      child: const Text('SAVE'),
+                      child: Text('SAVE'),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -188,7 +187,7 @@ class _ProductSelectionScreenState extends State<ProductSelectionScreen> {
                       onPressed: _busy || totalItems == 0
                           ? null
                           : () => _goToSummary(products),
-                      child: const Text('SUBMIT'),
+                      child: Text('SUBMIT'),
                     ),
                   ),
                 ],
@@ -208,10 +207,10 @@ class _ProductSelectionScreenState extends State<ProductSelectionScreen> {
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: AppColors.onSurface,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
@@ -224,10 +223,10 @@ class _ProductSelectionScreenState extends State<ProductSelectionScreen> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainer,
+                    color: Theme.of(context).colorScheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  child: Icon(p.icon, size: 20, color: AppColors.onSurfaceVariant),
+                  child: Icon(p.icon, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -236,7 +235,7 @@ class _ProductSelectionScreenState extends State<ProductSelectionScreen> {
                     children: [
                       Text(
                         p.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
@@ -244,12 +243,12 @@ class _ProductSelectionScreenState extends State<ProductSelectionScreen> {
                       Text(
                         p.isOutOfStock
                             ? 'Out of Stock'
-                            : '${AppTypography.formatRupees(p.price)} each',
+                            : '${p.isRent ? 'Rent • ' : ''}${AppTypography.formatRupees(p.price)} each',
                         style: TextStyle(
                           fontSize: 13,
                           color: p.isOutOfStock
                               ? AppColors.warning
-                              : AppColors.onSurfaceVariant,
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],

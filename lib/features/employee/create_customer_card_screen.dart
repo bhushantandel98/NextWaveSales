@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import '../../core/di/app_dependencies.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_banner.dart';
 import '../../core/widgets/quantity_stepper.dart';
 import '../../data/models/app_models.dart';
-import 'product_selection_screen.dart';
+import 'customer_card_summary_screen.dart';
 
 /// Screen 2: Create Customer Card
 class CreateCustomerCardScreen extends StatefulWidget {
@@ -41,11 +42,20 @@ class _CreateCustomerCardScreenState extends State<CreateCustomerCardScreen> {
     });
   }
 
-  Future<void> _saveAndContinue(List<Product> products) async {
+  Future<void> _saveCard(
+    List<Product> products, {
+    required bool goToRecordTransaction,
+  }) async {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter a customer name')),
+      );
+      return;
+    }
+    if (goToRecordTransaction && _quantities.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select at least one product')),
       );
       return;
     }
@@ -70,11 +80,15 @@ class _CreateCustomerCardScreenState extends State<CreateCustomerCardScreen> {
       );
 
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => ProductSelectionScreen(card: created),
-        ),
-      );
+      if (goToRecordTransaction) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => CustomerCardSummaryScreen(card: created),
+          ),
+        );
+      } else {
+        Navigator.of(context).pop();
+      }
     } catch (e) {
       if (mounted) showErrorSnackBar(context, e);
     } finally {
@@ -84,7 +98,11 @@ class _CreateCustomerCardScreenState extends State<CreateCustomerCardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final products = AppScope.of(context).counterRepository.products;
+    final products = AppScope.of(context)
+        .counterRepository
+        .products
+        .where((p) => !p.isOutOfStock)
+        .toList();
     final totalItems = _quantities.values.fold(0, (s, q) => s + q);
     final totalAmount = _quantities.entries.fold<int>(0, (s, e) {
       final product = products.firstWhere((p) => p.id == e.key);
@@ -99,15 +117,14 @@ class _CreateCustomerCardScreenState extends State<CreateCustomerCardScreen> {
         products.where((p) => p.category == ProductCategory.equipment).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('New Customer', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             Text(
               'Create Customer Card',
-              style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -140,32 +157,29 @@ class _CreateCustomerCardScreenState extends State<CreateCustomerCardScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 const Text(
-                  'Court Number (Court 1 – 4)',
+                  'Court Number',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: ['Court 1', 'Court 2', 'Court 3', 'Court 4']
-                      .map((court) {
-                    final selected = _selectedCourt == court;
-                    return ChoiceChip(
-                      label: Text(court),
-                      selected: selected,
-                      onSelected: (_) => setState(() => _selectedCourt = court),
-                      selectedColor: AppColors.primaryContainer,
-                      labelStyle: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: selected
-                            ? AppColors.onPrimaryContainer
-                            : AppColors.onSurface,
-                      ),
-                    );
-                  }).toList(),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedCourt,
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.sports_tennis, size: 20),
+                  ),
+                  items: const ['Court 1', 'Court 2', 'Court 3', 'Court 4']
+                      .map(
+                        (court) => DropdownMenuItem(
+                          value: court,
+                          child: Text(court),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) setState(() => _selectedCourt = val);
+                  },
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                const Text(
+                Text(
                   'Mobile Number (Optional)',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
@@ -182,70 +196,103 @@ class _CreateCustomerCardScreenState extends State<CreateCustomerCardScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          _SectionTitle(title: 'Parking'),
-          ...parking.map((p) => _ProductRow(
-                product: p,
-                qty: _quantities[p.id] ?? 0,
-                onIncrement: () => _updateQty(p.id, 1),
-                onDecrement: () => _updateQty(p.id, -1),
-              )),
-          const SizedBox(height: AppSpacing.lg),
-          _SectionTitle(title: 'Beverages'),
-          ...beverages.map((p) => _ProductRow(
-                product: p,
-                qty: _quantities[p.id] ?? 0,
-                onIncrement: () => _updateQty(p.id, 1),
-                onDecrement: () => _updateQty(p.id, -1),
-              )),
-          const SizedBox(height: AppSpacing.lg),
-          _SectionTitle(title: 'Sports Equipment'),
-          ...equipment.map((p) => _ProductRow(
-                product: p,
-                qty: _quantities[p.id] ?? 0,
-                onIncrement: () => _updateQty(p.id, 1),
-                onDecrement: () => _updateQty(p.id, -1),
-              )),
+          if (products.isEmpty)
+            const EmptyStateView(
+              icon: Icons.inventory_2_outlined,
+              title: 'No products available',
+              subtitle: 'Ask Admin to add or enable products.',
+            )
+          else ...[
+            if (parking.isNotEmpty) ...[
+              _SectionTitle(title: 'Parking'),
+              ...parking.map((p) => _ProductRow(
+                    product: p,
+                    qty: _quantities[p.id] ?? 0,
+                    onIncrement: () => _updateQty(p.id, 1),
+                    onDecrement: () => _updateQty(p.id, -1),
+                  )),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            if (beverages.isNotEmpty) ...[
+              _SectionTitle(title: 'Beverages'),
+              ...beverages.map((p) => _ProductRow(
+                    product: p,
+                    qty: _quantities[p.id] ?? 0,
+                    onIncrement: () => _updateQty(p.id, 1),
+                    onDecrement: () => _updateQty(p.id, -1),
+                  )),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            if (equipment.isNotEmpty) ...[
+              _SectionTitle(title: 'Sports Equipment'),
+              ...equipment.map((p) => _ProductRow(
+                    product: p,
+                    qty: _quantities[p.id] ?? 0,
+                    onIncrement: () => _updateQty(p.id, 1),
+                    onDecrement: () => _updateQty(p.id, -1),
+                  )),
+            ],
+          ],
         ],
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
           ),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$totalItems items selected',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.onSurfaceVariant,
-                      ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '$totalItems items selected',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    Text(
-                      AppTypography.formatRupees(totalAmount),
-                      style: AppTypography.tabular.copyWith(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.onSurface,
-                      ),
+                  ),
+                  Text(
+                    AppTypography.formatRupees(totalAmount),
+                    style: AppTypography.tabular.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              FilledButton.icon(
-                onPressed: _saving ? null : () => _saveAndContinue(products),
-                icon: const Icon(Icons.arrow_forward, size: 18),
-                label: const Text('Save'),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _saving
+                          ? null
+                          : () => _saveCard(
+                                products,
+                                goToRecordTransaction: false,
+                              ),
+                      child: const Text('Save as Draft'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: _saving || totalItems == 0
+                          ? null
+                          : () => _saveCard(
+                                products,
+                                goToRecordTransaction: true,
+                              ),
+                      icon: const Icon(Icons.arrow_forward, size: 18),
+                      label: const Text('Next'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -265,10 +312,10 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: AppColors.onSurface,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
     );
@@ -300,10 +347,10 @@ class _ProductRow extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainer,
+                color: Theme.of(context).colorScheme.surfaceContainer,
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              child: Icon(product.icon, size: 20, color: AppColors.onSurfaceVariant),
+              child: Icon(product.icon, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -312,21 +359,21 @@ class _ProductRow extends StatelessWidget {
                 children: [
                   Text(
                     product.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.onSurface,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   Text(
                     product.isOutOfStock
                         ? 'Out of Stock • ${AppTypography.formatRupees(product.price)}'
-                        : '${AppTypography.formatRupees(product.price)} each',
+                        : '${product.isRent ? 'Rent • ' : ''}${AppTypography.formatRupees(product.price)} each',
                     style: TextStyle(
                       fontSize: 13,
                       color: product.isOutOfStock
                           ? AppColors.warning
-                          : AppColors.onSurfaceVariant,
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],

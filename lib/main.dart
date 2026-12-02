@@ -6,9 +6,10 @@ import 'features/admin/admin_shell.dart';
 import 'features/auth/login_screen.dart';
 import 'features/employee/employee_shell.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final dependencies = AppDependencies.create();
+  await dependencies.authController.restoreSession();
   runApp(FacilityCounterApp(dependencies: dependencies));
 }
 
@@ -21,23 +22,30 @@ class FacilityCounterApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScope(
       deps: dependencies,
-      child: MaterialApp(
-        title: 'SmashCourt POS',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        home: ListenableBuilder(
-          listenable: dependencies.authController,
-          builder: (context, _) {
-            final user = dependencies.authController.currentUser;
-            if (user == null) {
-              return const LoginScreen();
-            }
-            return switch (user.role) {
-              UserRole.employee => const EmployeeShell(),
-              UserRole.admin => const AdminShell(),
-            };
-          },
-        ),
+      child: ListenableBuilder(
+        listenable: dependencies.settingsController,
+        builder: (context, _) {
+          return MaterialApp(
+            title: 'NextWave Sales',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: dependencies.settingsController.themeMode,
+            home: ListenableBuilder(
+              listenable: dependencies.authController,
+              builder: (context, _) {
+                final user = dependencies.authController.currentUser;
+                if (user == null) {
+                  return const LoginScreen();
+                }
+                return switch (user.role) {
+                  UserRole.employee => const EmployeeShell(),
+                  UserRole.admin => const AdminShell(),
+                };
+              },
+            ),
+          );
+        },
       ),
     );
   }

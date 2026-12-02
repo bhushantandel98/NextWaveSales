@@ -49,6 +49,18 @@ class ApiMappers {
         ProductCategory.others => 'OTHERS',
       };
 
+  static ProductSaleType saleTypeFromString(String? raw) {
+    return switch ((raw ?? '').toUpperCase()) {
+      'RENT' => ProductSaleType.rent,
+      _ => ProductSaleType.sell,
+    };
+  }
+
+  static String saleTypeToApi(ProductSaleType saleType) => switch (saleType) {
+        ProductSaleType.rent => 'RENT',
+        ProductSaleType.sell => 'SELL',
+      };
+
   static IconData iconFromKey(String? key) {
     return switch (key) {
       'two_wheeler' => Icons.two_wheeler,
@@ -70,6 +82,7 @@ class ApiMappers {
       id: (json['id'] ?? '').toString(),
       name: (json['name'] as String?) ?? '',
       category: categoryFromString(json['category'] as String?),
+      saleType: saleTypeFromString(json['saleType'] as String?),
       price: (json['price'] as num?)?.toInt() ?? 0,
       stockQty: (json['stockQty'] as num?)?.toInt() ?? 0,
       isAvailable: (json['available'] as bool?) ??
@@ -196,6 +209,15 @@ class ApiMappers {
       isActive: (json['active'] as bool?) ?? (json['isActive'] as bool?) ?? true,
       todayCollection: (json['todayCollection'] as num?)?.toInt() ?? 0,
       todayTransactions: (json['todayTransactions'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  static PlayerProfile playerFromJson(Map<String, dynamic> json) {
+    return PlayerProfile(
+      id: (json['id'] ?? '').toString(),
+      name: (json['name'] as String?) ?? '',
+      mobileNumber: json['mobileNumber'] as String?,
+      isActive: (json['active'] as bool?) ?? (json['isActive'] as bool?) ?? true,
     );
   }
 

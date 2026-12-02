@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/di/app_dependencies.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_banner.dart';
 import '../../core/widgets/payment_and_success.dart';
 import '../../core/widgets/quantity_stepper.dart';
@@ -86,15 +87,14 @@ class _QuickTransactionScreenState extends State<QuickTransactionScreen> {
         .toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Quick Entry', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             Text(
               'Single-item direct submit',
-              style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -105,30 +105,40 @@ class _QuickTransactionScreenState extends State<QuickTransactionScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          _buildGroup('Beverages & Parking', bevAndParking),
-          const SizedBox(height: AppSpacing.lg),
-          _buildGroup('Equipment & Others', equipmentAndOthers),
-          const SizedBox(height: AppSpacing.lg),
-          const Text(
-            'Payment Method',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          PaymentMethodSelector(
-            selected: _paymentMethod,
-            onChanged: (m) => setState(() => _paymentMethod = m),
-          ),
-        ],
-      ),
+      body: products.isEmpty
+          ? const EmptyStateView(
+              icon: Icons.bolt,
+              title: 'No products available',
+              subtitle: 'Products added by Admin will appear here.',
+            )
+          : ListView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              children: [
+                if (bevAndParking.isNotEmpty) ...[
+                  _buildGroup('Beverages & Parking', bevAndParking),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+                if (equipmentAndOthers.isNotEmpty) ...[
+                  _buildGroup('Equipment & Others', equipmentAndOthers),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+                Text(
+                  'Payment Method',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                PaymentMethodSelector(
+                  selected: _paymentMethod,
+                  onChanged: (m) => setState(() => _paymentMethod = m),
+                ),
+              ],
+            ),
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
           ),
           child: FilledButton.icon(
             onPressed:
@@ -151,10 +161,10 @@ class _QuickTransactionScreenState extends State<QuickTransactionScreen> {
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: AppColors.onSurface,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
@@ -167,10 +177,10 @@ class _QuickTransactionScreenState extends State<QuickTransactionScreen> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainer,
+                    color: Theme.of(context).colorScheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  child: Icon(p.icon, size: 20, color: AppColors.onSurfaceVariant),
+                  child: Icon(p.icon, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -192,7 +202,7 @@ class _QuickTransactionScreenState extends State<QuickTransactionScreen> {
                           fontSize: 13,
                           color: p.isOutOfStock
                               ? AppColors.warning
-                              : AppColors.onSurfaceVariant,
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],

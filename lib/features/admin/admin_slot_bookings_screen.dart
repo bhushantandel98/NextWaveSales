@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import '../../core/di/app_dependencies.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_banner.dart';
 import '../../data/models/app_models.dart';
+import 'admin_players_screen.dart';
 
 /// Admin Mobile 11: Slot Bookings
 class AdminSlotBookingsScreen extends StatefulWidget {
@@ -18,6 +20,14 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
   String _selectedCourt = 'All Courts';
   PaymentStatus? _selectedPaymentStatus;
   String _selectedEmployee = 'All Employees';
+  String _bookingNameQuery = '';
+  final _bookingNameCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _bookingNameCtrl.dispose();
+    super.dispose();
+  }
 
   String _formatShortDate(DateTime d) {
     const months = [
@@ -42,7 +52,7 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
@@ -58,7 +68,7 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Filter Slot Bookings',
                         style: TextStyle(
                           fontSize: 17,
@@ -67,12 +77,39 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close),
+                        icon: Icon(Icons.close),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  const Text(
+                  Text(
+                    'Booking Name',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _bookingNameCtrl,
+                    decoration: InputDecoration(
+                      hintText: 'Search by customer / booking name',
+                      prefixIcon: Icon(Icons.search, size: 20),
+                      suffixIcon: _bookingNameQuery.isNotEmpty
+                          ? IconButton(
+                              onPressed: () {
+                                _bookingNameCtrl.clear();
+                                setSheetState(() => _bookingNameQuery = '');
+                                setState(() {});
+                              },
+                              icon: Icon(Icons.clear, size: 18),
+                            )
+                          : null,
+                    ),
+                    onChanged: (val) {
+                      setSheetState(() => _bookingNameQuery = val.trim());
+                      setState(() {});
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
                     'Court No',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
@@ -94,12 +131,12 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                           setSheetState(() => _selectedCourt = c);
                           setState(() {});
                         },
-                        selectedColor: AppColors.primaryContainer,
+                        selectedColor: Theme.of(context).colorScheme.primaryContainer,
                       );
                     }).toList(),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  const Text(
+                  Text(
                     'Payment Status',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
@@ -108,13 +145,13 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                     spacing: 8,
                     children: [
                       ChoiceChip(
-                        label: const Text('All'),
+                        label: Text('All'),
                         selected: _selectedPaymentStatus == null,
                         onSelected: (_) {
                           setSheetState(() => _selectedPaymentStatus = null);
                           setState(() {});
                         },
-                        selectedColor: AppColors.primaryContainer,
+                        selectedColor: Theme.of(context).colorScheme.primaryContainer,
                       ),
                       ...PaymentStatus.values.map((s) {
                         return ChoiceChip(
@@ -124,13 +161,13 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                             setSheetState(() => _selectedPaymentStatus = s);
                             setState(() {});
                           },
-                          selectedColor: AppColors.primaryContainer,
+                          selectedColor: Theme.of(context).colorScheme.primaryContainer,
                         );
                       }),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  const Text(
+                  Text(
                     'Booked By',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
@@ -149,7 +186,7 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                           setSheetState(() => _selectedEmployee = name);
                           setState(() {});
                         },
-                        selectedColor: AppColors.primaryContainer,
+                        selectedColor: Theme.of(context).colorScheme.primaryContainer,
                       );
                     }).toList(),
                   ),
@@ -158,7 +195,7 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                     width: double.infinity,
                     child: FilledButton(
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Apply Filters'),
+                      child: Text('Apply Filters'),
                     ),
                   ),
                 ],
@@ -173,7 +210,7 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
   void _openUpdatePaymentSheet(SlotBooking booking) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
@@ -190,7 +227,7 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Update Payment Status',
                         style: TextStyle(
                           fontSize: 17,
@@ -199,16 +236,16 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                       ),
                       Text(
                         '${booking.slotCode} • ${booking.customerName}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: AppColors.onSurfaceVariant,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(ctx),
-                    icon: const Icon(Icons.close),
+                    icon: Icon(Icons.close),
                   ),
                 ],
               ),
@@ -232,9 +269,9 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.warning,
-                        side: const BorderSide(color: AppColors.warning),
+                        side: BorderSide(color: AppColors.warning),
                       ),
-                      child: const Text('Pending'),
+                      child: Text('Pending'),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -253,7 +290,7 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                           if (mounted) showErrorSnackBar(context, e);
                         }
                       },
-                      child: const Text('Paid'),
+                      child: Text('Paid'),
                     ),
                   ),
                 ],
@@ -286,6 +323,12 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
               b.bookedBy != _selectedEmployee) {
             return false;
           }
+          if (_bookingNameQuery.isNotEmpty &&
+              !b.customerName
+                  .toLowerCase()
+                  .contains(_bookingNameQuery.toLowerCase())) {
+            return false;
+          }
           return true;
         }).toList();
 
@@ -296,17 +339,27 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
             filtered.where((b) => b.paymentStatus == PaymentStatus.paid).length;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: const Text(
+              appBar: AppBar(
+            title: Text(
               'Slot Bookings',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             actions: [
               TextButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const AdminPlayersScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.people_outline, size: 18),
+                label: const Text('Players'),
+              ),
+              TextButton.icon(
                 onPressed: () => _openFilterSheet(repo.employees),
-                icon: const Icon(Icons.tune, size: 18),
-                label: const Text('Filters'),
+                icon: Icon(Icons.tune, size: 18),
+                label: Text('Filters'),
               ),
             ],
           ),
@@ -316,13 +369,16 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: _SlotStat(label: 'Total', value: '$totalCount'),
+                    child: _SlotStat(
+                      label: 'Total',
+                      value: all.isEmpty ? '-' : '$totalCount',
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _SlotStat(
                       label: 'Pending',
-                      value: '$pendingCount',
+                      value: all.isEmpty ? '-' : '$pendingCount',
                       color: AppColors.warning,
                     ),
                   ),
@@ -330,22 +386,29 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                   Expanded(
                     child: _SlotStat(
                       label: 'Paid',
-                      value: '$paidCount',
-                      color: AppColors.primary,
+                      value: all.isEmpty ? '-' : '$paidCount',
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                '$_selectedCourt • ${_selectedPaymentStatus?.label ?? 'All Payment'} • $_selectedEmployee',
-                style: const TextStyle(
+                '$_selectedCourt • ${_selectedPaymentStatus?.label ?? 'All Payment'} • $_selectedEmployee${_bookingNameQuery.isNotEmpty ? ' • "$_bookingNameQuery"' : ''}',
+                style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.onSurfaceVariant,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              for (final b in filtered) ...[
+              if (filtered.isEmpty)
+                const EmptyStateView(
+                  icon: Icons.calendar_month_outlined,
+                  title: 'No slot bookings found',
+                  subtitle: 'Court reservations will appear here.',
+                )
+              else
+                for (final b in filtered) ...[
                 AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,7 +431,7 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                       const SizedBox(height: 8),
                       Text(
                         b.customerName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -376,17 +439,17 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                       const SizedBox(height: 4),
                       Text(
                         '${_formatShortDate(b.date)} • ${b.startTimeLabel} – ${b.endTimeLabel}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: AppColors.onSurfaceVariant,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Booked by ${b.bookedBy}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.onSurfaceVariant,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -395,11 +458,11 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Payment Status',
                             style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                           OutlinedButton(
@@ -409,7 +472,7 @@ class _AdminSlotBookingsScreenState extends State<AdminSlotBookingsScreen> {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 14),
                             ),
-                            child: const Text('Update Payment'),
+                            child: Text('Update Payment'),
                           ),
                         ],
                       ),
@@ -442,7 +505,7 @@ class _SlotStat extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 11, color: AppColors.onSurfaceVariant),
+            style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 4),
           Text(
@@ -450,7 +513,7 @@ class _SlotStat extends StatelessWidget {
             style: AppTypography.tabular.copyWith(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: color ?? AppColors.onSurface,
+              color: color ?? Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],

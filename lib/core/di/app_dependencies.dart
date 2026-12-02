@@ -1,18 +1,20 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../data/api/api_admin_repository.dart';
 import '../../data/api/api_auth_repository.dart';
 import '../../data/api/api_counter_repository.dart';
-import '../../data/mock/mock_admin_repository.dart';
-import '../../data/mock/mock_auth_repository.dart';
-import '../../data/mock/mock_counter_repository.dart';
 import '../../data/models/app_models.dart';
 import '../../data/repositories/admin_repository.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/counter_repository.dart';
+import '../localization/app_strings.dart';
 import '../network/api_client.dart';
+import '../storage/session_storage.dart';
 
 class AuthController extends ChangeNotifier {
   final AuthRepository _authRepository;
+  final ApiClient? _apiClient;
+  final SessionStorage? _sessionStorage;
   final Future<void> Function(AppUser user)? _onAuthenticated;
   AppUser? _currentUser;
   bool _isLoading = false;
@@ -20,8 +22,12 @@ class AuthController extends ChangeNotifier {
 
   AuthController(
     this._authRepository, {
+    ApiClient? apiClient,
+    SessionStorage? sessionStorage,
     Future<void> Function(AppUser user)? onAuthenticated,
-  }) : _onAuthenticated = onAuthenticated;
+  })  : _apiClient = apiClient,
+        _sessionStorage = sessionStorage,
+        _onAuthenticated = onAuthenticated;
 
   AppUser? get currentUser => _currentUser;
   bool get isLoading => _isLoading;
@@ -33,6 +39,18 @@ class AuthController extends ChangeNotifier {
       _errorMessage = null;
       notifyListeners();
     }
+  }
+
+  Future<void> restoreSession() async {
+    final storage = _sessionStorage;
+    if (storage == null) return;
+    final saved = await storage.loadSession();
+    if (saved == null) return;
+
+    _apiClient?.setToken(saved.token);
+    _currentUser = saved.user;
+    notifyListeners();
+    unawaited(_onAuthenticated?.call(saved.user));
   }
 
   Future<bool> signInWithCredentials({
@@ -48,24 +66,10 @@ class AuthController extends ChangeNotifier {
         password: password,
       );
       _currentUser = user;
-      await _onAuthenticated?.call(user);
-      return true;
-    } catch (e) {
-      _errorMessage = e.toString();
-      return false;
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<bool> signInAsRole(UserRole role) async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-    try {
-      final user = await _authRepository.signInAsRole(role);
-      _currentUser = user;
+      final token = _apiClient?.token;
+      if (token != null && token.isNotEmpty) {
+        await _sessionStorage?.saveSession(token: token, user: user);
+      }
       await _onAuthenticated?.call(user);
       return true;
     } catch (e) {
@@ -79,27 +83,30 @@ class AuthController extends ChangeNotifier {
 
   Future<void> signOut() async {
     await _authRepository.signOut();
+    await _sessionStorage?.clearSession();
+    _apiClient?.setToken(null);
     _currentUser = null;
     _errorMessage = null;
     notifyListeners();
   }
 }
 
-/// Central dependency container.
+/// Central dependency container (API-only).
 class AppDependencies {
   final AuthRepository authRepository;
   final AuthController authController;
   final CounterRepository counterRepository;
   final AdminRepository adminRepository;
+  final AppSettingsController settingsController;
 
   AppDependencies._({
     required this.authRepository,
     required this.authController,
     required this.counterRepository,
     required this.adminRepository,
+    required this.settingsController,
   });
 
-  /// Production / Live Spring Boot API dependencies.
   factory AppDependencies.create({String? baseUrl}) {
     final client = ApiClient(baseUrl: baseUrl);
     final authRepo = ApiAuthRepository(client);
@@ -108,6 +115,8 @@ class AppDependencies {
 
     final authCtrl = AuthController(
       authRepo,
+      apiClient: client,
+      sessionStorage: SessionStorage(),
       onAuthenticated: (user) async {
         if (user.role == UserRole.admin) {
           await adminRepo.refreshAll();
@@ -122,36 +131,23 @@ class AppDependencies {
       authController: authCtrl,
       counterRepository: counterRepo,
       adminRepository: adminRepo,
-    );
-  }
-
-  /// Offline mock dependencies for widget tests.
-  factory AppDependencies.mock() {
-    final authRepo = MockAuthRepository();
-    return AppDependencies._(
-      authRepository: authRepo,
-      authController: AuthController(authRepo),
-      counterRepository: MockCounterRepository(),
-      adminRepository: MockAdminRepository(),
+      settingsController: AppSettingsController(),
     );
   }
 }
 
-class AppScope extends InheritedWidget {
+class AppScope extends InheritedNotifier<AppSettingsController> {
   final AppDependencies deps;
 
-  const AppScope({
+  AppScope({
     super.key,
     required this.deps,
     required super.child,
-  });
+  }) : super(notifier: deps.settingsController);
 
   static AppDependencies of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
     assert(scope != null, 'AppScope not found in widget tree');
     return scope!.deps;
   }
-
-  @override
-  bool updateShouldNotify(AppScope oldWidget) => deps != oldWidget.deps;
 }

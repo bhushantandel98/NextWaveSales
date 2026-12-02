@@ -20,27 +20,25 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(
-          color: borderColor ?? AppColors.outlineVariant,
-          width: 1,
-        ),
+    final cs = Theme.of(context).colorScheme;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+      side: BorderSide(
+        color: borderColor ?? cs.outlineVariant,
+        width: 1,
       ),
-      child: child,
     );
 
-    if (onTap == null) return content;
     return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        child: content,
-      ),
+      color: color ?? cs.surface,
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null
+          ? Padding(padding: padding, child: child)
+          : InkWell(
+              onTap: onTap,
+              child: Padding(padding: padding, child: child),
+            ),
     );
   }
 }
@@ -61,11 +59,19 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cs = Theme.of(context).colorScheme;
     final (bg, fg) = switch (tone) {
-      StatusTone.success => (AppColors.successContainer, AppColors.onSuccessContainer),
-      StatusTone.warning => (AppColors.warningContainer, AppColors.onWarningContainer),
-      StatusTone.error => (AppColors.errorContainer, AppColors.onErrorContainer),
-      StatusTone.neutral => (AppColors.surfaceContainer, AppColors.onSurfaceVariant),
+      StatusTone.success => isDark
+          ? (const Color(0xFF0F4C2B), const Color(0xFFA7F3D0))
+          : (AppColors.successContainer, AppColors.onSuccessContainer),
+      StatusTone.warning => isDark
+          ? (const Color(0xFF451A03), const Color(0xFFFDE68A))
+          : (AppColors.warningContainer, AppColors.onWarningContainer),
+      StatusTone.error => isDark
+          ? (const Color(0xFF450A0A), const Color(0xFFFECACA))
+          : (AppColors.errorContainer, AppColors.onErrorContainer),
+      StatusTone.neutral => (cs.surfaceContainer, cs.onSurfaceVariant),
     };
 
     return Container(

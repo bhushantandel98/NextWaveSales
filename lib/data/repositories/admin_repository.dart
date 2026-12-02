@@ -14,7 +14,11 @@ abstract class AdminRepository extends ChangeNotifier {
   List<ApprovalRequest> get approvals;
   List<DayClosingRecord> get dayClosings;
   List<SlotBooking> get slotBookings;
+  List<PlayerProfile> get players => const [];
   FacilitySettings get settings;
+
+  Future<void> addPlayer(String name) async {}
+  Future<void> removePlayer(String playerId) async {}
 
   Future<void> updateSlotPaymentStatus({
     required String slotId,
@@ -39,9 +43,12 @@ abstract class AdminRepository extends ChangeNotifier {
     String? id,
     required String name,
     required ProductCategory category,
+    ProductSaleType saleType = ProductSaleType.sell,
     required int price,
     required int stockQty,
   });
+
+  Future<void> deleteProduct(String productId) async {}
 
   Future<void> toggleEmployeeActive(String employeeId);
 

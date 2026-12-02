@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/di/app_dependencies.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/empty_state_view.dart';
 import '../../data/models/app_models.dart';
 import 'admin_more_screens.dart';
 
@@ -21,7 +22,7 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
   void _openFilterSheet(List<EmployeeProfile> employees) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
@@ -38,7 +39,7 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Filter Transactions',
                           style: TextStyle(
                             fontSize: 17,
@@ -47,12 +48,12 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
                         ),
                         IconButton(
                           onPressed: () => Navigator.pop(ctx),
-                          icon: const Icon(Icons.close),
+                          icon: Icon(Icons.close),
                         ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    const Text(
+                    Text(
                       'Employee',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                     ),
@@ -72,12 +73,12 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
                             setSheetState(() => _selectedEmployee = name);
                             setState(() {});
                           },
-                          selectedColor: AppColors.primaryContainer,
+                          selectedColor: Theme.of(context).colorScheme.primaryContainer,
                         );
                       }).toList(),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    const Text(
+                    Text(
                       'Payment Method',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                     ),
@@ -86,13 +87,13 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
                       spacing: 8,
                       children: [
                         ChoiceChip(
-                          label: const Text('All'),
+                          label: Text('All'),
                           selected: _selectedMethod == null,
                           onSelected: (_) {
                             setSheetState(() => _selectedMethod = null);
                             setState(() {});
                           },
-                          selectedColor: AppColors.primaryContainer,
+                          selectedColor: Theme.of(context).colorScheme.primaryContainer,
                         ),
                         ...PaymentMethod.values.map((m) {
                           return ChoiceChip(
@@ -102,7 +103,7 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
                               setSheetState(() => _selectedMethod = m);
                               setState(() {});
                             },
-                            selectedColor: AppColors.primaryContainer,
+                            selectedColor: Theme.of(context).colorScheme.primaryContainer,
                           );
                         }),
                       ],
@@ -112,7 +113,7 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
                       width: double.infinity,
                       child: FilledButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Apply Filters'),
+                        child: Text('Apply Filters'),
                       ),
                     ),
                   ],
@@ -146,17 +147,18 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
         final total = filtered.fold(0, (s, t) => s + t.totalAmount);
 
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
+              appBar: AppBar(
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Transactions', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                Text('Transactions', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 Text(
-                  '${filtered.length} entries • ${AppTypography.formatRupees(total)}',
-                  style: const TextStyle(
+                  filtered.isEmpty
+                      ? 'No entries'
+                      : '${filtered.length} entries • ${AppTypography.formatRupees(total)}',
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -164,12 +166,18 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
             actions: [
               TextButton.icon(
                 onPressed: () => _openFilterSheet(repo.employees),
-                icon: const Icon(Icons.tune, size: 18),
-                label: const Text('Filters'),
+                icon: Icon(Icons.tune, size: 18),
+                label: Text('Filters'),
               ),
             ],
           ),
-          body: ListView.separated(
+          body: filtered.isEmpty
+              ? const EmptyStateView(
+                  icon: Icons.receipt_long_outlined,
+                  title: 'No transactions found',
+                  subtitle: 'Try adjusting your filters or wait for new sales.',
+                )
+              : ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.lg),
             itemCount: filtered.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
@@ -208,7 +216,7 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
                             children: [
                               Text(
                                 '${txn.customerName}${txn.cardCode != null ? ' • ${txn.cardCode}' : ''}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -216,9 +224,9 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 '${txn.submittedBy} • ${txn.itemCount} items',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
-                                  color: AppColors.onSurfaceVariant,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -243,9 +251,9 @@ class _AdminTransactionsScreenState extends State<AdminTransactionsScreen> {
                         ),
                         Text(
                           txn.timestampLabel,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.onSurfaceVariant,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -270,12 +278,11 @@ class AdminTransactionDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Transaction Details', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Text('Transaction Details', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             Text(transaction.txnCode, style: AppTypography.mono),
           ],
         ),
@@ -295,22 +302,22 @@ class AdminTransactionDetailsScreen extends StatelessWidget {
               children: [
                 Text(
                   '${transaction.customerName}${transaction.cardCode != null ? ' • ${transaction.cardCode}' : ''}',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Submitted By ${transaction.submittedBy} (${transaction.employeeCode})',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   transaction.timestampLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -321,7 +328,7 @@ class AdminTransactionDetailsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Items & Pricing',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
@@ -334,7 +341,7 @@ class AdminTransactionDetailsScreen extends StatelessWidget {
                         Expanded(
                           child: Text(
                             '${item.product.name} × ${item.quantity}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
@@ -356,7 +363,7 @@ class AdminTransactionDetailsScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Total Amount',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                     ),
@@ -365,7 +372,7 @@ class AdminTransactionDetailsScreen extends StatelessWidget {
                       style: AppTypography.tabular.copyWith(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ],
@@ -381,8 +388,8 @@ class AdminTransactionDetailsScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (_) => const AdminApprovalsScreen()),
               );
             },
-            icon: const Icon(Icons.fact_check_outlined, size: 18),
-            label: const Text('Review Correction Requests'),
+            icon: Icon(Icons.fact_check_outlined, size: 18),
+            label: Text('Review Correction Requests'),
           ),
         ],
       ),

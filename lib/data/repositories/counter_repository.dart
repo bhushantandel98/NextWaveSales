@@ -12,6 +12,7 @@ abstract class CounterRepository extends ChangeNotifier {
   List<CustomerCard> get savedCards;
   List<TransactionRecord> get submittedTransactions;
   List<SlotBooking> get slotBookings;
+  List<PlayerProfile> get players => const [];
   EmployeeDaySummary getDaySummary(String employeeName);
 
   Future<SlotBooking> bookSlot({

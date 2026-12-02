@@ -10,6 +10,7 @@ class ApiCounterRepository extends CounterRepository {
   List<CustomerCard> _savedCards = [];
   List<TransactionRecord> _transactions = [];
   List<SlotBooking> _slotBookings = [];
+  List<PlayerProfile> _players = [];
   EmployeeDaySummary? _daySummary;
   bool _isLoading = false;
   String? _errorMessage;
@@ -35,6 +36,9 @@ class ApiCounterRepository extends CounterRepository {
 
   @override
   List<SlotBooking> get slotBookings => List.unmodifiable(_slotBookings);
+
+  @override
+  List<PlayerProfile> get players => List.unmodifiable(_players);
 
   @override
   EmployeeDaySummary getDaySummary(String employeeName) {
@@ -80,6 +84,7 @@ class ApiCounterRepository extends CounterRepository {
         _client.get('/api/counter/transactions'),
         _client.get('/api/counter/slot-bookings'),
         _client.get('/api/counter/day-summary'),
+        _client.get('/api/counter/players'),
       ]);
 
       _products = (results[0] as List<dynamic>)
@@ -102,6 +107,10 @@ class ApiCounterRepository extends CounterRepository {
         _daySummary =
             ApiMappers.daySummaryFromJson(results[4] as Map<String, dynamic>);
       }
+      _players = (results[5] as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(ApiMappers.playerFromJson)
+          .toList();
     } catch (e) {
       _errorMessage = e.toString();
     } finally {

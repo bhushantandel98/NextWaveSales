@@ -189,4 +189,122 @@ class AppTheme {
       ),
     );
   }
+
+  static ThemeData dark() {
+    const darkBg = Color(0xFF0F1419);
+    const darkSurface = Color(0xFF171E26);
+    const darkSurfaceVariant = Color(0xFF1F2933);
+    const darkOnSurface = Color(0xFFF3F4F6);
+    const darkOnSurfaceVariant = Color(0xFFCBD5E1);
+    const darkOutlineVariant = Color(0xFF2D3748);
+
+    final base = ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: const ColorScheme.dark(
+        primary: Color(0xFF2ECC71),
+        onPrimary: Color(0xFF062E18),
+        primaryContainer: Color(0xFF0F4C2B),
+        onPrimaryContainer: Color(0xFFD1FAE5),
+        secondary: Color(0xFF689F77),
+        onSecondary: Colors.white,
+        secondaryContainer: Color(0xFF1E3A27),
+        onSecondaryContainer: Color(0xFFD1FAE5),
+        surface: darkSurface,
+        onSurface: darkOnSurface,
+        surfaceContainerLowest: darkBg,
+        surfaceContainerLow: darkSurface,
+        surfaceContainer: darkSurfaceVariant,
+        surfaceContainerHigh: Color(0xFF263240),
+        onSurfaceVariant: darkOnSurfaceVariant,
+        outline: Color(0xFF94A3B8),
+        outlineVariant: darkOutlineVariant,
+        error: Color(0xFFF87171),
+        onError: Colors.black,
+        errorContainer: Color(0xFF7F1D1D),
+        onErrorContainer: Color(0xFFFEE2E2),
+      ),
+      scaffoldBackgroundColor: darkBg,
+    );
+
+    return base.copyWith(
+      appBarTheme: const AppBarTheme(
+        backgroundColor: darkSurface,
+        foregroundColor: darkOnSurface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        centerTitle: false,
+        titleTextStyle: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: darkOnSurface,
+          letterSpacing: -0.1,
+        ),
+        shape: Border(
+          bottom: BorderSide(color: darkOutlineVariant, width: 1),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: darkSurface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          side: const BorderSide(color: darkOutlineVariant, width: 1),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: darkSurfaceVariant,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderSide: const BorderSide(color: darkOutlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderSide: const BorderSide(color: darkOutlineVariant),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderSide: const BorderSide(color: Color(0xFF22A05E), width: 1.5),
+        ),
+        hintStyle: const TextStyle(color: darkOnSurfaceVariant, fontSize: 14),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xFF22A05E),
+          foregroundColor: Colors.white,
+          minimumSize: const Size(0, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+          ),
+          textStyle: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: darkOnSurface,
+          minimumSize: const Size(0, 48),
+          side: const BorderSide(color: darkOutlineVariant),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+          ),
+          textStyle: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: darkOutlineVariant,
+        thickness: 1,
+        space: 1,
+      ),
+    );
+  }
 }

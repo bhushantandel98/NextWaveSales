@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/di/app_dependencies.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_banner.dart';
 import '../../data/models/app_models.dart';
 
@@ -24,11 +25,12 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
       text: existing != null ? '${existing.stockQty}' : '20',
     );
     var category = existing?.category ?? ProductCategory.beverages;
+    var saleType = existing?.saleType ?? ProductSaleType.sell;
 
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
@@ -47,7 +49,7 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
               children: [
                 Text(
                   existing == null ? 'Add Product' : 'Edit Product',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -65,7 +67,24 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                       label: Text(c.label),
                       selected: category == c,
                       onSelected: (_) => setSheetState(() => category = c),
-                      selectedColor: AppColors.primaryContainer,
+                      selectedColor: Theme.of(context).colorScheme.primaryContainer,
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                const Text(
+                  'Type',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  children: ProductSaleType.values.map((t) {
+                    return ChoiceChip(
+                      label: Text(t.label),
+                      selected: saleType == t,
+                      onSelected: (_) => setSheetState(() => saleType = t),
+                      selectedColor: Theme.of(context).colorScheme.primaryContainer,
                     );
                   }).toList(),
                 ),
@@ -104,6 +123,7 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                             id: existing?.id,
                             name: name,
                             category: category,
+                            saleType: saleType,
                             price: price,
                             stockQty: stock,
                           );
@@ -112,7 +132,7 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                       if (context.mounted) showErrorSnackBar(context, e);
                     }
                   },
-                  child: const Text('Save Product'),
+                  child: Text('Save Product'),
                 ),
               ],
             ),
@@ -120,6 +140,35 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
         },
       ),
     );
+  }
+
+  Future<void> _confirmDeleteProduct(BuildContext context, Product p) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Product'),
+        content: Text('Delete "${p.name}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await AppScope.of(context).adminRepository.deleteProduct(p.id);
+    } catch (e) {
+      if (context.mounted) showErrorSnackBar(context, e);
+    }
   }
 
   @override
@@ -134,14 +183,26 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
             : repo.products.where((p) => p.category == _filter).toList();
 
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: const Text('Products & Pricing', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              appBar: AppBar(
+            title: Text('Products & Pricing', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             actions: [
-              TextButton.icon(
-                onPressed: () => _openProductSheet(context),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Add Product'),
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.lg),
+                child: FilledButton.icon(
+                  onPressed: () => _openProductSheet(context),
+                  icon: Icon(Icons.add, size: 18),
+                  label: Text('Add Product'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: AppColors.onPrimary,
+                    minimumSize: const Size(0, 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    textStyle: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -155,10 +216,10 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: const Text('All'),
+                        label: Text('All'),
                         selected: _filter == null,
                         onSelected: (_) => setState(() => _filter = null),
-                        selectedColor: AppColors.primaryContainer,
+                        selectedColor: Theme.of(context).colorScheme.primaryContainer,
                       ),
                     ),
                     ...ProductCategory.values.map(
@@ -168,7 +229,7 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                           label: Text(c.label),
                           selected: _filter == c,
                           onSelected: (_) => setState(() => _filter = c),
-                          selectedColor: AppColors.primaryContainer,
+                          selectedColor: Theme.of(context).colorScheme.primaryContainer,
                         ),
                       ),
                     ),
@@ -176,7 +237,14 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              for (final p in list) ...[
+              if (list.isEmpty)
+                const EmptyStateView(
+                  icon: Icons.sell_outlined,
+                  title: 'No products found',
+                  subtitle: 'Tap "Add Product" above to create one.',
+                )
+              else
+                for (final p in list) ...[
                 AppCard(
                   child: Row(
                     children: [
@@ -184,10 +252,10 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainer,
+                          color: Theme.of(context).colorScheme.surfaceContainer,
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
-                        child: Icon(p.icon, size: 20, color: AppColors.onSurfaceVariant),
+                        child: Icon(p.icon, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -196,16 +264,16 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                           children: [
                             Text(
                               p.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             Text(
-                              'Sell ${AppTypography.formatRupees(p.price)} • Stock ${p.stockQty}',
-                              style: const TextStyle(
+                              '${p.saleType.label} ${AppTypography.formatRupees(p.price)}${p.isRent ? ' • No Stock Deduction' : ' • Stock ${p.stockQty}'}',
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.onSurfaceVariant,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -213,13 +281,22 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                       ),
                       Switch(
                         value: p.isAvailable,
-                        activeThumbColor: AppColors.primary,
+                        activeThumbColor: Theme.of(context).colorScheme.primary,
                         onChanged: (_) => repo.toggleProductAvailability(p.id),
                       ),
                       IconButton(
                         tooltip: 'Edit Price',
                         onPressed: () => _openProductSheet(context, existing: p),
-                        icon: const Icon(Icons.edit_outlined, size: 20),
+                        icon: Icon(Icons.edit_outlined, size: 20),
+                      ),
+                      IconButton(
+                        tooltip: 'Delete Product',
+                        onPressed: () => _confirmDeleteProduct(context, p),
+                        icon: Icon(
+                          Icons.delete_outline,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ],
                   ),

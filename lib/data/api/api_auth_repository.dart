@@ -37,23 +37,6 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AppUser> signInAsRole(UserRole role) async {
-    final data = await _client.post(
-      '/api/auth/quick-login',
-      body: {'role': ApiMappers.userRoleToApi(role)},
-    ) as Map<String, dynamic>;
-
-    final token = data['token'] as String?;
-    final userJson = data['user'] as Map<String, dynamic>?;
-    if (token == null || token.isEmpty || userJson == null) {
-      throw const ApiException('Invalid quick-login response from server.');
-    }
-
-    _client.setToken(token);
-    return ApiMappers.userFromJson(userJson);
-  }
-
-  @override
   Future<void> signOut() async {
     _client.setToken(null);
   }

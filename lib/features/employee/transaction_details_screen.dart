@@ -12,12 +12,11 @@ class TransactionDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Transaction Details', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Text('Transaction Details', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             Text(
               transaction.cardCode ?? transaction.txnCode,
               style: AppTypography.mono,
@@ -41,13 +40,13 @@ class TransactionDetailsScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainer,
+              color: Theme.of(context).colorScheme.surfaceContainer,
               borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: AppColors.outlineVariant),
+              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.info_outline, size: 20, color: AppColors.onSurfaceVariant),
+                Icon(Icons.info_outline, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -55,7 +54,7 @@ class TransactionDetailsScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.onSurfaceVariant,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -67,14 +66,14 @@ class TransactionDetailsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Customer',
-                  style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
+                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   transaction.customerName,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 if (transaction.mobileNumber != null ||
                     transaction.courtNumber != null) ...[
@@ -84,9 +83,9 @@ class TransactionDetailsScreen extends StatelessWidget {
                       if (transaction.courtNumber != null) transaction.courtNumber!,
                       if (transaction.mobileNumber != null) transaction.mobileNumber!,
                     ].join(' • '),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.onSurfaceVariant,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -98,7 +97,7 @@ class TransactionDetailsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Items Purchased',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
@@ -114,16 +113,16 @@ class TransactionDetailsScreen extends StatelessWidget {
                             children: [
                               Text(
                                 '${item.product.name} × ${item.quantity}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               Text(
                                 '${AppTypography.formatRupees(item.product.price)} each',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.onSurfaceVariant,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -145,7 +144,7 @@ class TransactionDetailsScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Total Amount',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                     ),
@@ -154,7 +153,7 @@ class TransactionDetailsScreen extends StatelessWidget {
                       style: AppTypography.tabular.copyWith(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ],
@@ -178,7 +177,7 @@ class TransactionDetailsScreen extends StatelessWidget {
                 _MetaRow(
                   label: 'Payment Status',
                   value: transaction.paymentStatus.label,
-                  valueColor: AppColors.primary,
+                  valueColor: Theme.of(context).colorScheme.primary,
                 ),
               ],
             ),
@@ -209,14 +208,14 @@ class _MetaRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant),
+            style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           Text(
             value,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: valueColor ?? AppColors.onSurface,
+              color: valueColor ?? Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],

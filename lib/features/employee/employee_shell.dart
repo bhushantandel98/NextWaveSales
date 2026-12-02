@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../core/di/app_dependencies.dart';
+import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_side_drawer.dart';
+import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_banner.dart';
 import '../../data/models/app_models.dart';
 import 'create_customer_card_screen.dart';
@@ -23,6 +26,8 @@ class EmployeeShell extends StatefulWidget {
 class _EmployeeShellState extends State<EmployeeShell>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  bool _dockRight = true;
+  double? _dockTop;
 
   @override
   void initState() {
@@ -49,8 +54,10 @@ class _EmployeeShellState extends State<EmployeeShell>
         final submitted = repo.submittedTransactions;
         final summary = repo.getDaySummary(user.name);
 
+        final cs = Theme.of(context).colorScheme;
+
         return Scaffold(
-          backgroundColor: AppColors.background,
+          endDrawer: const AppSideDrawer(),
           appBar: AppBar(
             titleSpacing: AppSpacing.lg,
             title: Row(
@@ -59,12 +66,12 @@ class _EmployeeShellState extends State<EmployeeShell>
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryContainer,
+                    color: cs.primaryContainer,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.sports_tennis,
-                    color: AppColors.primary,
+                    color: cs.primary,
                     size: 20,
                   ),
                 ),
@@ -73,20 +80,20 @@ class _EmployeeShellState extends State<EmployeeShell>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Facility Counter',
+                      Text(
+                        context.tr('facilityCounter'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.onSurface,
+                          color: cs.onSurface,
                         ),
                       ),
                       Text(
                         '${user.name} • 01 Dec',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.onSurfaceVariant,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -106,7 +113,7 @@ class _EmployeeShellState extends State<EmployeeShell>
                     );
                   },
                   icon: const Icon(Icons.bolt, size: 17),
-                  label: const Text('Quick Entry'),
+                  label: Text(context.tr('quickEntry')),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 38),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -117,25 +124,27 @@ class _EmployeeShellState extends State<EmployeeShell>
                   ),
                 ),
               ),
-              IconButton(
-                tooltip: 'Logout / Switch Role',
-                onPressed: () => deps.authController.signOut(),
-                icon: const Icon(Icons.logout, size: 20),
+              Builder(
+                builder: (ctx) => IconButton(
+                  tooltip: context.tr('profile'),
+                  onPressed: () => Scaffold.of(ctx).openEndDrawer(),
+                  icon: const Icon(Icons.menu, size: 22),
+                ),
               ),
             ],
             bottom: TabBar(
               controller: _tabController,
-              labelColor: AppColors.primary,
-              unselectedLabelColor: AppColors.onSurfaceVariant,
-              indicatorColor: AppColors.primary,
+              labelColor: cs.primary,
+              unselectedLabelColor: cs.onSurfaceVariant,
+              indicatorColor: cs.primary,
               indicatorWeight: 2.5,
               labelStyle: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
               tabs: [
-                Tab(text: 'Saved Cards (${saved.length})'),
-                Tab(text: 'Submitted (${submitted.length})'),
+                Tab(text: '${context.tr('savedCards')} (${saved.length})'),
+                Tab(text: '${context.tr('submitted')} (${submitted.length})'),
               ],
             ),
           ),
@@ -160,48 +169,121 @@ class _EmployeeShellState extends State<EmployeeShell>
                   ),
                 ),
               Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    RefreshIndicator(
-                      onRefresh: repo.refreshAll,
-                      child: _SavedCardsTab(cards: saved),
-                    ),
-                    RefreshIndicator(
-                      onRefresh: repo.refreshAll,
-                      child: _SubmittedCardsTab(
-                        transactions: submitted,
-                        summary: summary,
-                      ),
-                    ),
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    const btnSize = 46.0;
+                    final maxY = (constraints.maxHeight - btnSize - 12)
+                        .clamp(12.0, double.infinity);
+                    final topPos = (_dockTop ?? (maxY - 8)).clamp(12.0, maxY);
+
+                    return Stack(
+                      children: [
+                        TabBarView(
+                          controller: _tabController,
+                          children: [
+                            RefreshIndicator(
+                              onRefresh: repo.refreshAll,
+                              child: _SavedCardsTab(cards: saved),
+                            ),
+                            RefreshIndicator(
+                              onRefresh: repo.refreshAll,
+                              child: _SubmittedCardsTab(
+                                transactions: submitted,
+                                summary: summary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        AnimatedPositioned(
+                          duration: const Duration(milliseconds: 160),
+                          curve: Curves.easeOut,
+                          left: _dockRight ? null : 0,
+                          right: _dockRight ? 0 : null,
+                          top: topPos,
+                          child: GestureDetector(
+                            onPanUpdate: (details) {
+                              setState(() {
+                                _dockTop =
+                                    (topPos + details.delta.dy).clamp(12.0, maxY);
+                                if (details.globalPosition.dx <
+                                    constraints.maxWidth / 2) {
+                                  _dockRight = false;
+                                } else {
+                                  _dockRight = true;
+                                }
+                              });
+                            },
+                            child: Tooltip(
+                              message: context.tr('slotBooking'),
+                              child: Material(
+                                color: cs.primary.withValues(alpha: 0.72),
+                                borderRadius: BorderRadius.horizontal(
+                                  left: _dockRight
+                                      ? const Radius.circular(24)
+                                      : Radius.zero,
+                                  right: _dockRight
+                                      ? Radius.zero
+                                      : const Radius.circular(24),
+                                ),
+                                child: InkWell(
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const SlotBookingScreen(),
+                                      ),
+                                    );
+                                  },
+                                  borderRadius: BorderRadius.horizontal(
+                                    left: _dockRight
+                                        ? const Radius.circular(24)
+                                        : Radius.zero,
+                                    right: _dockRight
+                                        ? Radius.zero
+                                        : const Radius.circular(24),
+                                  ),
+                                  child: Container(
+                                    width: btnSize,
+                                    height: btnSize,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color:
+                                            cs.onPrimary.withValues(alpha: 0.35),
+                                      ),
+                                      borderRadius: BorderRadius.horizontal(
+                                        left: _dockRight
+                                            ? const Radius.circular(24)
+                                            : Radius.zero,
+                                        right: _dockRight
+                                            ? Radius.zero
+                                            : const Radius.circular(24),
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.calendar_month_outlined,
+                                      color: cs.onPrimary,
+                                      size: 22,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ],
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const SlotBookingScreen(),
-                ),
-              );
-            },
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.onPrimary,
-            icon: const Icon(Icons.calendar_month_outlined),
-            label: const Text(
-              'Slot Booking',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
           bottomNavigationBar: SafeArea(
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
+              decoration: BoxDecoration(
+                color: cs.surface,
                 border: Border(
-                  top: BorderSide(color: AppColors.outlineVariant),
+                  top: BorderSide(color: cs.outlineVariant),
                 ),
               ),
               child: FilledButton.icon(
@@ -213,7 +295,7 @@ class _EmployeeShellState extends State<EmployeeShell>
                   );
                 },
                 icon: const Icon(Icons.person_add_alt_1, size: 20),
-                label: const Text('Add New Customer Card'),
+                label: Text(context.tr('addNewCustomerCard')),
               ),
             ),
           ),
@@ -230,6 +312,7 @@ class _SavedCardsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     if (cards.isEmpty) {
       return Center(
         child: Padding(
@@ -240,22 +323,22 @@ class _SavedCardsTab extends StatelessWidget {
               Icon(
                 Icons.receipt_long_outlined,
                 size: 48,
-                color: AppColors.outline.withValues(alpha: 0.6),
+                color: cs.outline.withValues(alpha: 0.6),
               ),
               const SizedBox(height: AppSpacing.md),
-              const Text(
+              Text(
                 'No saved customer cards',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.onSurface,
+                  color: cs.onSurface,
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Tap "Add New Customer Card" below to start a draft tab.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant),
+                style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
               ),
             ],
           ),
@@ -279,29 +362,20 @@ class _SavedCardsTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Text(
-                              card.customerName,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.onSurface,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              card.cardCode,
-                              style: AppTypography.mono,
-                            ),
-                          ],
+                        Text(
+                          card.customerName,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           '${card.totalItems} products • ${card.courtNumber} • Updated ${card.updatedAtLabel}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.onSurfaceVariant,
+                            color: cs.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -320,7 +394,7 @@ class _SavedCardsTab extends StatelessWidget {
                     style: AppTypography.tabular.copyWith(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.onSurface,
+                      color: cs.onSurface,
                     ),
                   ),
                   const Spacer(),
@@ -333,7 +407,7 @@ class _SavedCardsTab extends StatelessWidget {
                       );
                     },
                     icon: const Icon(Icons.edit_outlined, size: 17),
-                    label: const Text('Edit'),
+                    label: Text(context.tr('edit')),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 42),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -353,7 +427,7 @@ class _SavedCardsTab extends StatelessWidget {
                       minimumSize: const Size(0, 42),
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                     ),
-                    child: const Text('Submit'),
+                    child: Text(context.tr('submit')),
                   ),
                 ],
               ),
@@ -376,13 +450,14 @@ class _SubmittedCardsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         // Today's Summary Banner -> Screen 8 (Employee Day Summary)
         AppCard(
-          color: AppColors.primaryContainer.withValues(alpha: 0.55),
-          borderColor: AppColors.primary.withValues(alpha: 0.3),
+          color: cs.primaryContainer.withValues(alpha: 0.55),
+          borderColor: cs.primary.withValues(alpha: 0.3),
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
@@ -394,28 +469,28 @@ class _SubmittedCardsTab extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Text(
-                    "Today's Summary",
+                  Text(
+                    context.tr('todaysSummary'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.onPrimaryContainer,
+                      color: cs.onPrimaryContainer,
                     ),
                   ),
                   const Spacer(),
-                  const Text(
-                    'Day Summary',
+                  Text(
+                    context.tr('daySummary'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+                      color: cs.primary,
                     ),
                   ),
                   const SizedBox(width: 2),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right,
                     size: 18,
-                    color: AppColors.primary,
+                    color: cs.primary,
                   ),
                 ],
               ),
@@ -426,22 +501,24 @@ class _SubmittedCardsTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          "Today's Collection",
+                        Text(
+                          context.tr('todaysCollection'),
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.onPrimaryContainer,
+                            color: cs.onPrimaryContainer,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          AppTypography.formatRupees(
-                            summary.totalSubmittedAmount,
-                          ),
+                          summary.totalTransactions == 0
+                              ? '-'
+                              : AppTypography.formatRupees(
+                                  summary.totalSubmittedAmount,
+                                ),
                           style: AppTypography.tabular.copyWith(
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.onPrimaryContainer,
+                            color: cs.onPrimaryContainer,
                           ),
                         ),
                       ],
@@ -450,20 +527,22 @@ class _SubmittedCardsTab extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text(
-                        'Submitted Txns',
+                      Text(
+                        context.tr('submittedTxns'),
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.onPrimaryContainer,
+                          color: cs.onPrimaryContainer,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${summary.totalTransactions}',
+                        summary.totalTransactions == 0
+                            ? '-'
+                            : '${summary.totalTransactions}',
                         style: AppTypography.tabular.copyWith(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.onPrimaryContainer,
+                          color: cs.onPrimaryContainer,
                         ),
                       ),
                     ],
@@ -475,7 +554,14 @@ class _SubmittedCardsTab extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
 
-        for (final txn in transactions) ...[
+        if (transactions.isEmpty)
+          const EmptyStateView(
+            icon: Icons.receipt_long_outlined,
+            title: 'No submitted transactions yet',
+            subtitle: 'Completed customer cards and quick sales will appear here.',
+          )
+        else
+          for (final txn in transactions) ...[
           AppCard(
             onTap: () {
               Navigator.of(context).push(
@@ -497,25 +583,27 @@ class _SubmittedCardsTab extends StatelessWidget {
                             children: [
                               Text(
                                 txn.customerName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.onSurface,
+                                  color: cs.onSurface,
                                 ),
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 txn.cardCode ?? txn.txnCode,
-                                style: AppTypography.mono,
+                                style: AppTypography.mono.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'By ${txn.submittedBy} • ${txn.timestampLabel}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.onSurfaceVariant,
+                              color: cs.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -536,22 +624,22 @@ class _SubmittedCardsTab extends StatelessWidget {
                       style: AppTypography.tabular.copyWith(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.onSurface,
+                        color: cs.onSurface,
                       ),
                     ),
                     const Spacer(),
-                    const Text(
+                    Text(
                       'View Details',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
+                        color: cs.primary,
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: 18,
-                      color: AppColors.primary,
+                      color: cs.primary,
                     ),
                   ],
                 ),

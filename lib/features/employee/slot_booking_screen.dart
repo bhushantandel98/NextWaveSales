@@ -14,6 +14,7 @@ class SlotBookingScreen extends StatefulWidget {
 
 class _SlotBookingScreenState extends State<SlotBookingScreen> {
   final _nameCtrl = TextEditingController();
+  final _nameFocusNode = FocusNode();
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _startTime = const TimeOfDay(hour: 18, minute: 0);
   TimeOfDay _endTime = const TimeOfDay(hour: 19, minute: 0);
@@ -23,6 +24,7 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _nameFocusNode.dispose();
     super.dispose();
   }
 
@@ -133,7 +135,7 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
         context: context,
         barrierDismissible: false,
         builder: (ctx) => Dialog(
-          backgroundColor: AppColors.surface,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.xl),
           ),
@@ -145,33 +147,33 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
                 Container(
                   width: 56,
                   height: 56,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.successContainer,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_circle,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     size: 32,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                const Text(
+                Text(
                   'Slot booked successfully',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.onSurface,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '$_selectedCourt • ${_formatShortDate(_selectedDate)} • $startLabel – $endLabel',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -179,7 +181,7 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () => Navigator.of(ctx).pop(),
-                    child: const Text('OK'),
+                    child: Text('OK'),
                   ),
                 ),
               ],
@@ -202,9 +204,8 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
     final repo = AppScope.of(context).counterRepository;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -213,7 +214,7 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
             ),
             Text(
               'Reserve a court time slot',
-              style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -228,7 +229,7 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Date',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                     ),
@@ -240,16 +241,16 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
                         height: 48,
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
-                          color: AppColors.surface,
+                          color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(AppRadius.lg),
-                          border: Border.all(color: AppColors.outlineVariant),
+                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.calendar_today_outlined,
                               size: 18,
-                              color: AppColors.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 10),
                             Text(
@@ -270,7 +271,7 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'Start Time',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -290,7 +291,7 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'End Time',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -308,7 +309,7 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    const Text(
+                    Text(
                       'Court No',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                     ),
@@ -324,12 +325,12 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
                           selected: selected,
                           onSelected: (_) =>
                               setState(() => _selectedCourt = court),
-                          selectedColor: AppColors.primaryContainer,
+                          selectedColor: Theme.of(context).colorScheme.primaryContainer,
                           labelStyle: TextStyle(
                             fontWeight: FontWeight.w600,
                             color: selected
-                                ? AppColors.onPrimaryContainer
-                                : AppColors.onSurface,
+                                ? Theme.of(context).colorScheme.onPrimaryContainer
+                                : Theme.of(context).colorScheme.onSurface,
                           ),
                         );
                       }).toList(),
@@ -340,20 +341,102 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 6),
-                    TextField(
-                      controller: _nameCtrl,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        hintText: 'Enter player or group name',
-                        prefixIcon: Icon(Icons.person_outline, size: 20),
-                      ),
+                    Builder(
+                      builder: (context) {
+                        final knownNames = <String>{
+                          ...repo.players.map((p) => p.name),
+                          ...repo.savedCards.map((c) => c.customerName),
+                          ...repo.submittedTransactions
+                              .map((t) => t.customerName)
+                              .where((n) => n != 'Walk-in Customer'),
+                          ...repo.slotBookings.map((b) => b.customerName),
+                        }.where((n) => n.trim().isNotEmpty).toList()
+                          ..sort();
+
+                        return RawAutocomplete<String>(
+                          textEditingController: _nameCtrl,
+                          focusNode: _nameFocusNode,
+                          optionsBuilder: (textEditingValue) {
+                            final q = textEditingValue.text.trim().toLowerCase();
+                            if (q.isEmpty) return knownNames;
+                            return knownNames.where(
+                              (n) => n.toLowerCase().contains(q),
+                            );
+                          },
+                          onSelected: (selection) {
+                            _nameCtrl.text = selection;
+                          },
+                          fieldViewBuilder: (
+                            context,
+                            controller,
+                            focusNode,
+                            onFieldSubmitted,
+                          ) {
+                            return TextField(
+                              controller: controller,
+                              focusNode: focusNode,
+                              textCapitalization: TextCapitalization.words,
+                              decoration: InputDecoration(
+                                hintText: 'Type or select player name',
+                                prefixIcon: const Icon(Icons.person_outline, size: 20),
+                                suffixIcon: knownNames.isEmpty
+                                    ? null
+                                    : PopupMenuButton<String>(
+                                        tooltip: 'Select player',
+                                        icon: const Icon(Icons.arrow_drop_down),
+                                        onSelected: (val) {
+                                          controller.text = val;
+                                        },
+                                        itemBuilder: (ctx) => knownNames
+                                            .map(
+                                              (name) => PopupMenuItem(
+                                                value: name,
+                                                child: Text(name),
+                                              ),
+                                            )
+                                            .toList(),
+                                      ),
+                              ),
+                            );
+                          },
+                          optionsViewBuilder: (context, onSelected, options) {
+                            return Align(
+                              alignment: Alignment.topLeft,
+                              child: Material(
+                                elevation: 4,
+                                borderRadius: BorderRadius.circular(AppRadius.lg),
+                                color: Theme.of(context).colorScheme.surface,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxHeight: 200,
+                                    maxWidth: 340,
+                                  ),
+                                  child: ListView.builder(
+                                    padding: EdgeInsets.zero,
+                                    shrinkWrap: true,
+                                    itemCount: options.length,
+                                    itemBuilder: (ctx, idx) {
+                                      final option = options.elementAt(idx);
+                                      return ListTile(
+                                        dense: true,
+                                        title: Text(option),
+                                        onTap: () => onSelected(option),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
                     ),
                   ],
                 ),
               ),
               if (repo.slotBookings.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xl),
-                const Text(
+                Text(
                   'Recent Slot Bookings',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
@@ -372,16 +455,16 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
                             children: [
                               Text(
                                 b.customerName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               Text(
                                 '${b.courtNumber} • ${_formatShortDate(b.date)} • ${b.startTimeLabel} – ${b.endTimeLabel}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.onSurfaceVariant,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -404,14 +487,14 @@ class _SlotBookingScreenState extends State<SlotBookingScreen> {
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
           ),
           child: FilledButton.icon(
             onPressed: _submitting ? null : _submitSlot,
-            icon: const Icon(Icons.check_circle_outline, size: 20),
-            label: const Text('Submit Slot'),
+            icon: Icon(Icons.check_circle_outline, size: 20),
+            label: Text('Submit Slot'),
           ),
         ),
       ),
@@ -434,16 +517,16 @@ class _TimePickerBox extends StatelessWidget {
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.outlineVariant),
+          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.schedule,
               size: 18,
-              color: AppColors.onSurfaceVariant,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             const SizedBox(width: 8),
             Text(

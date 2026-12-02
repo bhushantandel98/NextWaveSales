@@ -1,47 +1,77 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sales_force/core/di/app_dependencies.dart';
+import 'package:sales_force/core/storage/session_storage.dart';
+import 'package:sales_force/data/models/app_models.dart';
 import 'package:sales_force/main.dart';
 
 void main() {
-  testWidgets('Login screen renders Employee and Admin quick-flow buttons', (
-    WidgetTester tester,
-  ) async {
-    final deps = AppDependencies.mock();
-    await tester.pumpWidget(FacilityCounterApp(dependencies: deps));
+  test('SessionStorage saves, restores, and clears login session', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = SessionStorage();
+    const user = AppUser(
+      id: 'emp_104',
+      name: 'Arjun Mehta',
+      employeeCode: 'EMP-104',
+      email: 'arjun.mehta@smashcourt.in',
+      role: UserRole.employee,
+      initials: 'AM',
+    );
 
-    expect(find.text('SmashCourt POS'), findsOneWidget);
-    expect(find.text('Employee'), findsOneWidget);
-    expect(find.text('Admin'), findsOneWidget);
+    await storage.saveSession(token: 'jwt-token-123', user: user);
+    final restored = await storage.loadSession();
+    expect(restored, isNotNull);
+    expect(restored!.token, 'jwt-token-123');
+    expect(restored.user.employeeCode, 'EMP-104');
+    expect(restored.user.role, UserRole.employee);
 
-    // Tap Employee quick button
-    await tester.ensureVisible(find.text('Employee'));
-    await tester.tap(find.text('Employee'));
-    await tester.pumpAndSettle();
-    expect(find.text('Facility Counter'), findsOneWidget);
-
-    // Tap Slot Booking floating button
-    await tester.tap(find.text('Slot Booking'));
-    await tester.pumpAndSettle();
-    expect(find.text('Reserve a court time slot'), findsOneWidget);
-    expect(find.text('Submit Slot'), findsOneWidget);
+    await storage.clearSession();
+    expect(await storage.loadSession(), isNull);
   });
 
-  testWidgets('Admin quick button opens Admin Home flow', (
+  test('Rent products remain available even when stockQty is 0 or 1', () {
+    const rentZero = Product(
+      id: 'p_rent',
+      name: 'Paddle Rental',
+      category: ProductCategory.equipment,
+      saleType: ProductSaleType.rent,
+      price: 50,
+      stockQty: 0,
+      isAvailable: true,
+      icon: Icons.sports_tennis,
+    );
+    const sellZero = Product(
+      id: 'p_sell',
+      name: 'Water Bottle',
+      category: ProductCategory.beverages,
+      saleType: ProductSaleType.sell,
+      price: 20,
+      stockQty: 0,
+      isAvailable: true,
+      icon: Icons.water_drop_outlined,
+    );
+
+    expect(rentZero.isOutOfStock, isFalse);
+    expect(rentZero.isLowStock, isFalse);
+    expect(sellZero.isOutOfStock, isTrue);
+  });
+
+  testWidgets('Login screen renders API login form and side menu', (
     WidgetTester tester,
   ) async {
-    final deps = AppDependencies.mock();
+    final deps = AppDependencies.create();
     await tester.pumpWidget(FacilityCounterApp(dependencies: deps));
 
-    await tester.ensureVisible(find.text('Admin'));
-    await tester.tap(find.text('Admin'));
-    await tester.pumpAndSettle();
-    expect(find.text('Good morning, Vikram Mehta'), findsOneWidget);
+    expect(find.text('NextWave Pickleball'), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Quick Flow Access'), findsNothing);
 
-    // Open More -> Slot Bookings
-    await tester.tap(find.text('More'));
+    // Open side menu & switch language to Hindi
+    await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Slot Bookings'));
+    await tester.tap(find.text('हिन्दी'));
     await tester.pumpAndSettle();
-    expect(find.text('#SLT-306 • Court 1'), findsOneWidget);
+    expect(find.text('साइन इन करें'), findsOneWidget);
   });
 }

@@ -54,12 +54,11 @@ class _CustomerCardSummaryScreenState extends State<CustomerCardSummaryScreen> {
     final card = widget.card;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Card Summary', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Text('Card Summary', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             Text(card.cardCode, style: AppTypography.mono),
           ],
         ),
@@ -72,8 +71,8 @@ class _CustomerCardSummaryScreenState extends State<CustomerCardSummaryScreen> {
                 ),
               );
             },
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('Add Items'),
+            icon: Icon(Icons.add, size: 18),
+            label: Text('Add Items'),
           ),
         ],
       ),
@@ -86,30 +85,30 @@ class _CustomerCardSummaryScreenState extends State<CustomerCardSummaryScreen> {
                 Container(
                   width: 42,
                   height: 42,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryContainer,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.person_outline, color: AppColors.primary),
+                  child: Icon(Icons.person_outline, color: Theme.of(context).colorScheme.primary),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Customer',
-                        style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                       Text(
                         card.customerName,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                       ),
                       Text(
                         '${card.courtNumber}${card.mobileNumber != null ? ' • ${card.mobileNumber}' : ''}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: AppColors.onSurfaceVariant,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -126,7 +125,7 @@ class _CustomerCardSummaryScreenState extends State<CustomerCardSummaryScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Selected Items',
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                     ),
@@ -148,16 +147,16 @@ class _CustomerCardSummaryScreenState extends State<CustomerCardSummaryScreen> {
                             children: [
                               Text(
                                 '${item.product.name} × ${item.quantity}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               Text(
                                 '${AppTypography.formatRupees(item.product.price)} each',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.onSurfaceVariant,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -179,7 +178,7 @@ class _CustomerCardSummaryScreenState extends State<CustomerCardSummaryScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Total',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                     ),
@@ -188,7 +187,7 @@ class _CustomerCardSummaryScreenState extends State<CustomerCardSummaryScreen> {
                       style: AppTypography.tabular.copyWith(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ],
@@ -197,7 +196,7 @@ class _CustomerCardSummaryScreenState extends State<CustomerCardSummaryScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const Text(
+          Text(
             'Payment Method (for Submit)',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
@@ -211,15 +210,15 @@ class _CustomerCardSummaryScreenState extends State<CustomerCardSummaryScreen> {
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
           ),
           child: FilledButton.icon(
             onPressed: _submitting || card.items.isEmpty
                 ? null
                 : _recordTransaction,
-            icon: const Icon(Icons.check_circle_outline, size: 20),
+            icon: Icon(Icons.check_circle_outline, size: 20),
             label: Text(
               'Record Transaction • ${AppTypography.formatRupees(card.totalAmount)}',
             ),

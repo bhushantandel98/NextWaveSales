@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/di/app_dependencies.dart';
+import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_side_drawer.dart';
 import '../../data/models/app_models.dart';
 import 'admin_home_screen.dart';
 import 'admin_inventory_screen.dart';
@@ -17,6 +19,8 @@ class AdminShell extends StatefulWidget {
 }
 
 class _AdminShellState extends State<AdminShell> {
+  // 0: Home, 1: Transactions, 2: Inventory, 3: Products
+  // 4: Slot Bookings, 5: Employees, 6: Approvals, 7: Reports, 8: Day Closing, 9: Settings
   int _tabIndex = 0;
 
   void _openMoreSheet() {
@@ -28,7 +32,7 @@ class _AdminShellState extends State<AdminShell> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
@@ -55,71 +59,51 @@ class _AdminShellState extends State<AdminShell> {
                 const Divider(),
                 _MoreTile(
                   icon: Icons.calendar_month_outlined,
-                  title: 'Slot Bookings',
+                  title: context.tr('slotBookings'),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const AdminSlotBookingsScreen(),
-                      ),
-                    );
+                    setState(() => _tabIndex = 4);
                   },
                 ),
                 _MoreTile(
                   icon: Icons.group_outlined,
-                  title: 'Employees',
+                  title: context.tr('employees'),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const AdminEmployeesScreen()),
-                    );
+                    setState(() => _tabIndex = 5);
                   },
                 ),
                 _MoreTile(
                   icon: Icons.fact_check_outlined,
-                  title: 'Approvals',
+                  title: context.tr('approvals'),
                   badgeCount: pendingApprovals,
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const AdminApprovalsScreen()),
-                    );
+                    setState(() => _tabIndex = 6);
                   },
                 ),
                 _MoreTile(
                   icon: Icons.bar_chart,
-                  title: 'Reports',
+                  title: context.tr('reports'),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const AdminReportsScreen()),
-                    );
+                    setState(() => _tabIndex = 7);
                   },
                 ),
                 _MoreTile(
                   icon: Icons.summarize_outlined,
-                  title: 'Day Closing',
+                  title: context.tr('dayClosing'),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const AdminDayClosingScreen()),
-                    );
+                    setState(() => _tabIndex = 8);
                   },
                 ),
                 _MoreTile(
                   icon: Icons.settings_outlined,
-                  title: 'Settings',
+                  title: context.tr('settings'),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const AdminSettingsScreen()),
-                    );
+                    setState(() => _tabIndex = 9);
                   },
                 ),
                 const Divider(),
@@ -146,21 +130,32 @@ class _AdminShellState extends State<AdminShell> {
       AdminHomeScreen(
         onViewAllTransactions: () => setState(() => _tabIndex = 1),
         onOpenInventory: () => setState(() => _tabIndex = 2),
+        onOpenApprovals: () => setState(() => _tabIndex = 6),
+        onOpenDayClosing: () => setState(() => _tabIndex = 8),
       ),
       const AdminTransactionsScreen(),
       const AdminInventoryScreen(),
       const AdminProductsScreen(),
+      const AdminSlotBookingsScreen(),
+      const AdminEmployeesScreen(),
+      const AdminApprovalsScreen(),
+      const AdminReportsScreen(),
+      const AdminDayClosingScreen(),
+      const AdminSettingsScreen(),
     ];
 
+    final cs = Theme.of(context).colorScheme;
+
     return Scaffold(
+      endDrawer: const AppSideDrawer(),
       body: IndexedStack(
         index: _tabIndex,
         children: pages,
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        backgroundColor: AppColors.surface,
-        indicatorColor: AppColors.primaryContainer,
+        selectedIndex: _tabIndex >= 4 ? 4 : _tabIndex,
+        backgroundColor: cs.surface,
+        indicatorColor: cs.primaryContainer,
         onDestinationSelected: (idx) {
           if (idx == 4) {
             _openMoreSheet();
@@ -168,30 +163,31 @@ class _AdminShellState extends State<AdminShell> {
             setState(() => _tabIndex = idx);
           }
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home, color: AppColors.primary),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home, color: cs.primary),
+            label: context.tr('home'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long, color: AppColors.primary),
-            label: 'Transactions',
+            icon: const Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long, color: cs.primary),
+            label: context.tr('transactions'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.inventory_2_outlined),
-            selectedIcon: Icon(Icons.inventory_2, color: AppColors.primary),
-            label: 'Inventory',
+            icon: const Icon(Icons.inventory_2_outlined),
+            selectedIcon: Icon(Icons.inventory_2, color: cs.primary),
+            label: context.tr('inventory'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.sell_outlined),
-            selectedIcon: Icon(Icons.sell, color: AppColors.primary),
-            label: 'Products',
+            icon: const Icon(Icons.sell_outlined),
+            selectedIcon: Icon(Icons.sell, color: cs.primary),
+            label: context.tr('products'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu),
-            label: 'More',
+            icon: const Icon(Icons.menu),
+            selectedIcon: Icon(Icons.menu, color: cs.primary),
+            label: context.tr('more'),
           ),
         ],
       ),

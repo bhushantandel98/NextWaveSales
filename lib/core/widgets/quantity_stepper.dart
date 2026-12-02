@@ -17,21 +17,23 @@ class QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     if (!enabled) {
       return Container(
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainer,
+          color: cs.surfaceContainer,
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         alignment: Alignment.center,
-        child: const Text(
+        child: Text(
           'Unavailable',
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: AppColors.outline,
+            color: cs.onSurfaceVariant,
           ),
         ),
       );
@@ -42,11 +44,11 @@ class QuantityStepper extends StatelessWidget {
         height: 40,
         child: OutlinedButton.icon(
           onPressed: onIncrement,
-          icon: const Icon(Icons.add, size: 18, color: AppColors.primary),
-          label: const Text(
+          icon: Icon(Icons.add, size: 18, color: cs.primary),
+          label: Text(
             'Add',
             style: TextStyle(
-              color: AppColors.primary,
+              color: cs.primary,
               fontWeight: FontWeight.w600,
               fontSize: 13,
             ),
@@ -54,8 +56,8 @@ class QuantityStepper extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(76, 40),
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            side: const BorderSide(color: AppColors.primary),
-            backgroundColor: AppColors.primaryContainer.withValues(alpha: 0.4),
+            side: BorderSide(color: cs.primary),
+            backgroundColor: cs.primaryContainer.withValues(alpha: 0.4),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
@@ -67,16 +69,16 @@ class QuantityStepper extends StatelessWidget {
     return Container(
       height: 40,
       decoration: BoxDecoration(
-        color: AppColors.primaryContainer,
+        color: cs.primaryContainer,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+        border: Border.all(color: cs.primary.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
             onPressed: onDecrement,
-            icon: const Icon(Icons.remove, size: 18, color: AppColors.onPrimaryContainer),
+            icon: Icon(Icons.remove, size: 18, color: cs.onPrimaryContainer),
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             padding: EdgeInsets.zero,
           ),
@@ -87,13 +89,13 @@ class QuantityStepper extends StatelessWidget {
               style: AppTypography.tabular.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: AppColors.onPrimaryContainer,
+                color: cs.onPrimaryContainer,
               ),
             ),
           ),
           IconButton(
             onPressed: onIncrement,
-            icon: const Icon(Icons.add, size: 18, color: AppColors.onPrimaryContainer),
+            icon: Icon(Icons.add, size: 18, color: cs.onPrimaryContainer),
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             padding: EdgeInsets.zero,
           ),

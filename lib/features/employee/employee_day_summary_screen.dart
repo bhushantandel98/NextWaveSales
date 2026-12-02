@@ -20,17 +20,16 @@ class EmployeeDaySummaryScreen extends StatelessWidget {
         final summary = repo.getDaySummary(user.name);
 
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
+              appBar: AppBar(
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Day Summary', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                Text('Day Summary', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 Text(
                   '${summary.dateLabel} • ${summary.employeeName}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -40,34 +39,38 @@ class EmployeeDaySummaryScreen extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               AppCard(
-                color: AppColors.primaryContainer.withValues(alpha: 0.6),
-                borderColor: AppColors.primary.withValues(alpha: 0.3),
+                color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.6),
+                borderColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Total Submitted Amount',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.onPrimaryContainer,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      AppTypography.formatRupees(summary.totalSubmittedAmount),
+                      summary.totalTransactions == 0
+                          ? '-'
+                          : AppTypography.formatRupees(summary.totalSubmittedAmount),
                       style: AppTypography.tabular.copyWith(
                         fontSize: 32,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.onPrimaryContainer,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${summary.totalTransactions} finalized transactions today',
-                      style: const TextStyle(
+                      summary.totalTransactions == 0
+                          ? 'No finalized transactions today'
+                          : '${summary.totalTransactions} finalized transactions today',
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.onPrimaryContainer,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),
                     ),
                   ],
@@ -80,7 +83,9 @@ class EmployeeDaySummaryScreen extends StatelessWidget {
                     child: _StatCard(
                       icon: Icons.payments_outlined,
                       label: 'Cash Collection',
-                      value: AppTypography.formatRupees(summary.cashCollection),
+                      value: summary.totalTransactions == 0
+                          ? '-'
+                          : AppTypography.formatRupees(summary.cashCollection),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -88,7 +93,9 @@ class EmployeeDaySummaryScreen extends StatelessWidget {
                     child: _StatCard(
                       icon: Icons.qr_code_2,
                       label: 'UPI Collection',
-                      value: AppTypography.formatRupees(summary.upiCollection),
+                      value: summary.totalTransactions == 0
+                          ? '-'
+                          : AppTypography.formatRupees(summary.upiCollection),
                     ),
                   ),
                 ],
@@ -100,7 +107,9 @@ class EmployeeDaySummaryScreen extends StatelessWidget {
                     child: _StatCard(
                       icon: Icons.badge_outlined,
                       label: 'Customer Cards',
-                      value: '${summary.customerCardsCount}',
+                      value: summary.totalTransactions == 0
+                          ? '-'
+                          : '${summary.customerCardsCount}',
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -108,7 +117,9 @@ class EmployeeDaySummaryScreen extends StatelessWidget {
                     child: _StatCard(
                       icon: Icons.bolt,
                       label: 'Quick Transactions',
-                      value: '${summary.quickTransactionsCount}',
+                      value: summary.totalTransactions == 0
+                          ? '-'
+                          : '${summary.quickTransactionsCount}',
                     ),
                   ),
                 ],
@@ -121,20 +132,22 @@ class EmployeeDaySummaryScreen extends StatelessWidget {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceContainer,
+                        color: Theme.of(context).colorScheme.surfaceContainer,
                         borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                      child: const Icon(Icons.local_parking, color: AppColors.primary),
+                      child: Icon(Icons.local_parking, color: Theme.of(context).colorScheme.primary),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Total Parking Entries',
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                       ),
                     ),
                     Text(
-                      '${summary.parkingEntriesCount}',
+                      summary.totalTransactions == 0
+                          ? '-'
+                          : '${summary.parkingEntriesCount}',
                       style: AppTypography.tabular.copyWith(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -148,9 +161,9 @@ class EmployeeDaySummaryScreen extends StatelessWidget {
           bottomNavigationBar: SafeArea(
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
               ),
               child: FilledButton.icon(
                 onPressed: summary.isDayClosed
@@ -169,7 +182,7 @@ class EmployeeDaySummaryScreen extends StatelessWidget {
                           if (context.mounted) showErrorSnackBar(context, e);
                         }
                       },
-                icon: const Icon(Icons.task_alt, size: 20),
+                icon: Icon(Icons.task_alt, size: 20),
                 label: Text(
                   summary.isDayClosed
                       ? 'Day Summary Submitted'
@@ -201,11 +214,11 @@ class _StatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: AppColors.primary),
+          Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
           const SizedBox(height: 10),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
+            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 4),
           Text(

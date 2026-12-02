@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/di/app_dependencies.dart';
+import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_banner.dart';
 import '../../data/models/app_models.dart';
 import 'admin_more_screens.dart';
@@ -11,11 +13,15 @@ import 'admin_transactions_screen.dart';
 class AdminHomeScreen extends StatefulWidget {
   final VoidCallback onViewAllTransactions;
   final VoidCallback onOpenInventory;
+  final VoidCallback? onOpenApprovals;
+  final VoidCallback? onOpenDayClosing;
 
   const AdminHomeScreen({
     super.key,
     required this.onViewAllTransactions,
     required this.onOpenInventory,
+    this.onOpenApprovals,
+    this.onOpenDayClosing,
   });
 
   @override
@@ -52,7 +58,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
             .length;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
           appBar: AppBar(
             titleSpacing: AppSpacing.lg,
             title: Row(
@@ -61,42 +66,45 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryContainer,
+                    color: Theme.of(context).colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.sports_tennis,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     size: 19,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  repo.settings.facilityName,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  context.tr('appName'),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
             actions: [
-              IconButton(
-                tooltip: 'Logout / Switch Role',
-                onPressed: () => deps.authController.signOut(),
-                icon: const Icon(Icons.logout, size: 20),
-              ),
               Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.lg),
+                padding: const EdgeInsets.only(right: 4),
                 child: CircleAvatar(
                   radius: 16,
-                  backgroundColor: AppColors.primaryContainer,
+                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                   child: Text(
                     user.initials,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.onPrimaryContainer,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
                     ),
                   ),
                 ),
+              ),
+              IconButton(
+                tooltip: context.tr('profile'),
+                onPressed: () => Scaffold.of(context).openEndDrawer(),
+                icon: Icon(Icons.menu, size: 22),
               ),
             ],
           ),
@@ -106,11 +114,11 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
               padding: const EdgeInsets.all(AppSpacing.lg),
               children: [
                 if (repo.isLoading)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: AppSpacing.md),
                     child: LinearProgressIndicator(
                       minHeight: 2,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 if (repo.errorMessage != null)
@@ -118,21 +126,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                     message: repo.errorMessage!,
                     onRetry: repo.refreshAll,
                   ),
-                Text(
-                'Good morning, ${user.name}',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.onSurface,
-                ),
-              ),
-              const SizedBox(height: 2),
-              const Text(
-                'Mon, 1 Dec • Admin Overview',
-                style: TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              SingleChildScrollView(
+                SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: ['Today', 'Yesterday', 'This Week', 'This Month']
@@ -144,12 +138,12 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                         label: Text(p),
                         selected: selected,
                         onSelected: (_) => setState(() => _period = p),
-                        selectedColor: AppColors.primaryContainer,
+                        selectedColor: Theme.of(context).colorScheme.primaryContainer,
                         labelStyle: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: selected
-                              ? AppColors.onPrimaryContainer
-                              : AppColors.onSurfaceVariant,
+                              ? Theme.of(context).colorScheme.onPrimaryContainer
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     );
@@ -163,16 +157,18 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                 children: [
                   Expanded(
                     child: _KpiCard(
-                      label: 'Total Collection',
-                      value: AppTypography.formatRupees(totalCollection),
+                      label: context.tr('totalCollection'),
+                      value: txns.isEmpty
+                          ? '-'
+                          : AppTypography.formatRupees(totalCollection),
                       highlight: true,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: _KpiCard(
-                      label: 'Total Transactions',
-                      value: '${txns.length}',
+                      label: context.tr('totalTransactions'),
+                      value: txns.isEmpty ? '-' : '${txns.length}',
                     ),
                   ),
                 ],
@@ -182,15 +178,19 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                 children: [
                   Expanded(
                     child: _KpiCard(
-                      label: 'Cash Collection',
-                      value: AppTypography.formatRupees(cashTotal),
+                      label: context.tr('cashCollection'),
+                      value: txns.isEmpty
+                          ? '-'
+                          : AppTypography.formatRupees(cashTotal),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: _KpiCard(
-                      label: 'UPI Collection',
-                      value: AppTypography.formatRupees(upiTotal),
+                      label: context.tr('upiCollection'),
+                      value: txns.isEmpty
+                          ? '-'
+                          : AppTypography.formatRupees(upiTotal),
                     ),
                   ),
                 ],
@@ -205,13 +205,13 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                   onTap: widget.onOpenInventory,
                   child: Row(
                     children: [
-                      const Icon(Icons.inventory_2_outlined, color: AppColors.warning),
+                      Icon(Icons.inventory_2_outlined, color: AppColors.warning),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Low Stock Alerts',
                               style: TextStyle(
                                 fontSize: 14,
@@ -224,7 +224,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                                   .take(3)
                                   .map((p) => '${p.name} (${p.stockQty})')
                                   .join(' • '),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.onWarningContainer,
                               ),
@@ -232,7 +232,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right, color: AppColors.warning),
+                      Icon(Icons.chevron_right, color: AppColors.warning),
                     ],
                   ),
                 ),
@@ -240,27 +240,35 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
               ],
 
               AppCard(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AdminApprovalsScreen()),
-                ),
+                onTap: () {
+                  if (widget.onOpenApprovals != null) {
+                    widget.onOpenApprovals!();
+                  } else {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AdminApprovalsScreen(),
+                      ),
+                    );
+                  }
+                },
                 child: Row(
                   children: [
-                    const Icon(Icons.fact_check_outlined, color: AppColors.primary),
+                    Icon(Icons.fact_check_outlined, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Pending Approvals',
                             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                           ),
                           Text(
                             '$pendingApprovals correction requests awaiting review',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -278,27 +286,35 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
               const SizedBox(height: AppSpacing.md),
 
               AppCard(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AdminDayClosingScreen()),
-                ),
+                onTap: () {
+                  if (widget.onOpenDayClosing != null) {
+                    widget.onOpenDayClosing!();
+                  } else {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AdminDayClosingScreen(),
+                      ),
+                    );
+                  }
+                },
                 child: Row(
                   children: [
-                    const Icon(Icons.summarize_outlined, color: AppColors.primary),
+                    Icon(Icons.summarize_outlined, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Pending Day Closings',
                             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                           ),
                           Text(
                             '$pendingClosings employee shifts to verify',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -319,17 +335,24 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Recent Transactions',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                   TextButton(
                     onPressed: widget.onViewAllTransactions,
-                    child: const Text('View All'),
+                    child: Text('View All'),
                   ),
                 ],
               ),
-              for (final txn in txns.take(3)) ...[
+              if (txns.isEmpty)
+                const EmptyStateView(
+                  icon: Icons.receipt_long_outlined,
+                  title: 'No transactions yet',
+                  subtitle: 'Counter transactions will appear here.',
+                )
+              else
+                for (final txn in txns.take(3)) ...[
                 AppCard(
                   onTap: () => Navigator.push(
                     context,
@@ -346,7 +369,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                           children: [
                             Text(
                               '${txn.customerName} • ${txn.cardCode ?? txn.txnCode}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -354,9 +377,9 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                             const SizedBox(height: 2),
                             Text(
                               '${txn.submittedBy} • ${txn.paymentMethod.label} • ${txn.timestampLabel}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.onSurfaceVariant,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -367,7 +390,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                         style: AppTypography.tabular.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ],
@@ -399,11 +422,11 @@ class _KpiCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       color: highlight
-          ? AppColors.primaryContainer.withValues(alpha: 0.55)
-          : AppColors.surface,
+          ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.55)
+          : Theme.of(context).colorScheme.surface,
       borderColor: highlight
-          ? AppColors.primary.withValues(alpha: 0.3)
-          : AppColors.outlineVariant,
+          ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
+          : Theme.of(context).colorScheme.outlineVariant,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -413,8 +436,8 @@ class _KpiCard extends StatelessWidget {
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: highlight
-                  ? AppColors.onPrimaryContainer
-                  : AppColors.onSurfaceVariant,
+                  ? Theme.of(context).colorScheme.onPrimaryContainer
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 6),
@@ -424,8 +447,8 @@ class _KpiCard extends StatelessWidget {
               fontSize: 22,
               fontWeight: FontWeight.w700,
               color: highlight
-                  ? AppColors.onPrimaryContainer
-                  : AppColors.onSurface,
+                  ? Theme.of(context).colorScheme.onPrimaryContainer
+                  : Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],

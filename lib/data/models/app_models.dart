@@ -36,6 +36,14 @@ enum ProductCategory {
   const ProductCategory(this.label);
 }
 
+enum ProductSaleType {
+  sell('Sell'),
+  rent('Rent');
+
+  final String label;
+  const ProductSaleType(this.label);
+}
+
 enum PaymentMethod {
   cash('Cash'),
   upi('UPI');
@@ -91,6 +99,7 @@ class Product {
   final String id;
   final String name;
   final ProductCategory category;
+  final ProductSaleType saleType;
   final int price;
   final int stockQty;
   final bool isAvailable;
@@ -100,18 +109,23 @@ class Product {
     required this.id,
     required this.name,
     required this.category,
+    this.saleType = ProductSaleType.sell,
     required this.price,
     required this.stockQty,
     required this.isAvailable,
     required this.icon,
   });
 
-  bool get isOutOfStock => !isAvailable || stockQty <= 0;
-  bool get isLowStock => isAvailable && stockQty > 0 && stockQty <= 10;
+  bool get isRent => saleType == ProductSaleType.rent;
+  bool get isOutOfStock =>
+      !isAvailable || (!isRent && stockQty <= 0);
+  bool get isLowStock =>
+      isAvailable && !isRent && stockQty > 0 && stockQty <= 10;
 
   Product copyWith({
     String? name,
     ProductCategory? category,
+    ProductSaleType? saleType,
     int? price,
     int? stockQty,
     bool? isAvailable,
@@ -121,6 +135,7 @@ class Product {
       id: id,
       name: name ?? this.name,
       category: category ?? this.category,
+      saleType: saleType ?? this.saleType,
       price: price ?? this.price,
       stockQty: stockQty ?? this.stockQty,
       isAvailable: isAvailable ?? this.isAvailable,
@@ -433,4 +448,18 @@ class SlotBooking {
         bookedBy: bookedBy,
         paymentStatus: paymentStatus ?? this.paymentStatus,
       );
+}
+
+class PlayerProfile {
+  final String id;
+  final String name;
+  final String? mobileNumber;
+  final bool isActive;
+
+  const PlayerProfile({
+    required this.id,
+    required this.name,
+    this.mobileNumber,
+    this.isActive = true,
+  });
 }

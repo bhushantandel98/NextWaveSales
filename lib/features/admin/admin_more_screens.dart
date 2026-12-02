@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/di/app_dependencies.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/empty_state_view.dart';
 import '../../data/models/app_models.dart';
 
 /// Admin Mobile 6: Employees
@@ -17,7 +18,7 @@ class AdminEmployeesScreen extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
@@ -32,7 +33,7 @@ class AdminEmployeesScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'Add Employee',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
@@ -62,7 +63,7 @@ class AdminEmployeesScreen extends StatelessWidget {
                     );
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Create Employee & PIN'),
+              child: Text('Create Employee & PIN'),
             ),
           ],
         ),
@@ -81,14 +82,13 @@ class AdminEmployeesScreen extends StatelessWidget {
         final active = employees.where((e) => e.isActive).length;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: const Text('Employees', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              appBar: AppBar(
+            title: Text('Employees', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             actions: [
               TextButton.icon(
                 onPressed: () => _openAddEmployeeSheet(context),
-                icon: const Icon(Icons.person_add_outlined, size: 18),
-                label: const Text('Add'),
+                icon: Icon(Icons.person_add_outlined, size: 18),
+                label: Text('Add'),
               ),
             ],
           ),
@@ -99,17 +99,32 @@ class AdminEmployeesScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _EmpStat(label: 'Total', value: '${employees.length}'),
-                    _EmpStat(label: 'Active', value: '$active'),
+                    _EmpStat(
+                      label: 'Total',
+                      value: employees.isEmpty ? '-' : '${employees.length}',
+                    ),
+                    _EmpStat(
+                      label: 'Active',
+                      value: employees.isEmpty ? '-' : '$active',
+                    ),
                     _EmpStat(
                       label: 'Inactive',
-                      value: '${employees.length - active}',
+                      value: employees.isEmpty
+                          ? '-'
+                          : '${employees.length - active}',
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              for (final emp in employees) ...[
+              if (employees.isEmpty)
+                const EmptyStateView(
+                  icon: Icons.group_outlined,
+                  title: 'No employees found',
+                  subtitle: 'Tap "Add" above to create an employee account.',
+                )
+              else
+                for (final emp in employees) ...[
                 AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,16 +137,16 @@ class AdminEmployeesScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   emp.name,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
                                   '${emp.code} • ${emp.shiftLabel}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.onSurfaceVariant,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -139,7 +154,7 @@ class AdminEmployeesScreen extends StatelessWidget {
                           ),
                           Switch(
                             value: emp.isActive,
-                            activeThumbColor: AppColors.primary,
+                            activeThumbColor: Theme.of(context).colorScheme.primary,
                             onChanged: (_) => repo.toggleEmployeeActive(emp.id),
                           ),
                         ],
@@ -150,9 +165,9 @@ class AdminEmployeesScreen extends StatelessWidget {
                         children: [
                           Text(
                             "Today's Txns: ${emp.todayTransactions}",
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                           Text(
@@ -160,7 +175,7 @@ class AdminEmployeesScreen extends StatelessWidget {
                             style: AppTypography.tabular.copyWith(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                         ],
@@ -196,7 +211,7 @@ class _EmpStat extends StatelessWidget {
         ),
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
+          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -216,11 +231,16 @@ class AdminApprovalsScreen extends StatelessWidget {
       builder: (context, _) {
         final list = repo.approvals;
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: const Text('Approvals', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              appBar: AppBar(
+            title: Text('Approvals', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           ),
-          body: ListView.separated(
+          body: list.isEmpty
+              ? const EmptyStateView(
+                  icon: Icons.fact_check_outlined,
+                  title: 'No approval requests',
+                  subtitle: 'Pending correction requests will appear here.',
+                )
+              : ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.lg),
             itemCount: list.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
@@ -245,7 +265,7 @@ class AdminApprovalsScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       req.requestType,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -253,9 +273,9 @@ class AdminApprovalsScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'By ${req.requestedBy} • ${req.requestedAt}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -269,9 +289,9 @@ class AdminApprovalsScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'Reason: ${req.reason}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     if (req.status == ApprovalStatus.pending) ...[
@@ -286,10 +306,10 @@ class AdminApprovalsScreen extends StatelessWidget {
                               ),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.error,
-                                side: const BorderSide(color: AppColors.error),
+                                side: BorderSide(color: AppColors.error),
                                 minimumSize: const Size(0, 40),
                               ),
-                              child: const Text('Reject'),
+                              child: Text('Reject'),
                             ),
                           ),
                           const SizedBox(width: AppSpacing.md),
@@ -302,7 +322,7 @@ class AdminApprovalsScreen extends StatelessWidget {
                               style: FilledButton.styleFrom(
                                 minimumSize: const Size(0, 40),
                               ),
-                              child: const Text('Approve'),
+                              child: Text('Approve'),
                             ),
                           ),
                         ],
@@ -340,41 +360,42 @@ class AdminReportsScreen extends StatelessWidget {
             .fold(0, (s, t) => s + t.totalAmount);
 
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: const Text('Reports', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              appBar: AppBar(
+            title: Text('Reports', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           ),
           body: ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               AppCard(
-                color: AppColors.primaryContainer.withValues(alpha: 0.55),
-                borderColor: AppColors.primary.withValues(alpha: 0.3),
+                color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.55),
+                borderColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Total Revenue (Today)',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.onPrimaryContainer,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      AppTypography.formatRupees(total),
+                      txns.isEmpty ? '-' : AppTypography.formatRupees(total),
                       style: AppTypography.tabular.copyWith(
                         fontSize: 30,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.onPrimaryContainer,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),
                     ),
                     Text(
-                      '${txns.length} finalized transactions',
-                      style: const TextStyle(
+                      txns.isEmpty
+                          ? 'No transactions today'
+                          : '${txns.length} finalized transactions',
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.onPrimaryContainer,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),
                     ),
                   ],
@@ -388,16 +409,18 @@ class AdminReportsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Cash',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            AppTypography.formatRupees(cash),
+                            txns.isEmpty
+                                ? '-'
+                                : AppTypography.formatRupees(cash),
                             style: AppTypography.tabular.copyWith(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
@@ -413,16 +436,16 @@ class AdminReportsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'UPI',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            AppTypography.formatRupees(upi),
+                            txns.isEmpty ? '-' : AppTypography.formatRupees(upi),
                             style: AppTypography.tabular.copyWith(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
@@ -456,11 +479,16 @@ class AdminDayClosingScreen extends StatelessWidget {
         final closings = repo.dayClosings;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: const Text('Day Closing', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              appBar: AppBar(
+            title: Text('Day Closing', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           ),
-          body: ListView.separated(
+          body: closings.isEmpty
+              ? const EmptyStateView(
+                  icon: Icons.summarize_outlined,
+                  title: 'No day closing records',
+                  subtitle: 'Employee shift closings will appear here.',
+                )
+              : ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.lg),
             itemCount: closings.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
@@ -481,7 +509,7 @@ class AdminDayClosingScreen extends StatelessWidget {
                       children: [
                         Text(
                           dc.employeeName,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -492,9 +520,9 @@ class AdminDayClosingScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '${dc.employeeCode} • ${dc.dateLabel} • ${dc.transactionCount} txns',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -515,7 +543,7 @@ class AdminDayClosingScreen extends StatelessWidget {
                           style: AppTypography.tabular.copyWith(
                             fontWeight: FontWeight.w700,
                             color: dc.discrepancy == 0
-                                ? AppColors.primary
+                                ? Theme.of(context).colorScheme.primary
                                 : AppColors.error,
                           ),
                         ),
@@ -533,7 +561,7 @@ class AdminDayClosingScreen extends StatelessWidget {
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(0, 40),
                           ),
-                          child: const Text('Mark Verified'),
+                          child: Text('Mark Verified'),
                         ),
                       ),
                     ],
@@ -563,9 +591,8 @@ class AdminSettingsScreen extends StatelessWidget {
         final s = repo.settings;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: const Text('Settings', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              appBar: AppBar(
+            title: Text('Settings', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           ),
           body: ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -576,7 +603,7 @@ class AdminSettingsScreen extends StatelessWidget {
                   children: [
                     Text(
                       s.facilityName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                       ),
@@ -584,9 +611,9 @@ class AdminSettingsScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '${s.courtCount} Courts • UPI: ${s.upiId}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -598,16 +625,16 @@ class AdminSettingsScreen extends StatelessWidget {
                   children: [
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text(
+                      title: Text(
                         'Allow Quick Individual Entry',
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'Enable single-item direct submit at counter',
                         style: TextStyle(fontSize: 12),
                       ),
                       value: s.allowQuickEntry,
-                      activeThumbColor: AppColors.primary,
+                      activeThumbColor: Theme.of(context).colorScheme.primary,
                       onChanged: (v) => repo.updateSettings(
                         s.copyWith(allowQuickEntry: v),
                       ),
@@ -615,7 +642,7 @@ class AdminSettingsScreen extends StatelessWidget {
                     const Divider(),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text(
+                      title: Text(
                         'Low Stock Alert Threshold',
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                       ),
@@ -635,13 +662,13 @@ class AdminSettingsScreen extends StatelessWidget {
                   Navigator.of(context).popUntil((route) => route.isFirst);
                   deps.authController.signOut();
                 },
-                icon: const Icon(Icons.logout, color: AppColors.error),
-                label: const Text(
+                icon: Icon(Icons.logout, color: AppColors.error),
+                label: Text(
                   'Logout / Switch Role',
                   style: TextStyle(color: AppColors.error),
                 ),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.error),
+                  side: BorderSide(color: AppColors.error),
                 ),
               ),
             ],

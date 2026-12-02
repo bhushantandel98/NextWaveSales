@@ -13,6 +13,7 @@ class ApiAdminRepository extends AdminRepository {
   List<ApprovalRequest> _approvals = [];
   List<DayClosingRecord> _dayClosings = [];
   List<SlotBooking> _slotBookings = [];
+  List<PlayerProfile> _players = [];
   FacilitySettings _settings = const FacilitySettings(
     facilityName: 'SmashCourt Pickleball',
     courtCount: 4,
@@ -50,6 +51,9 @@ class ApiAdminRepository extends AdminRepository {
   List<SlotBooking> get slotBookings => List.unmodifiable(_slotBookings);
 
   @override
+  List<PlayerProfile> get players => List.unmodifiable(_players);
+
+  @override
   FacilitySettings get settings => _settings;
 
   @override
@@ -66,6 +70,7 @@ class ApiAdminRepository extends AdminRepository {
         _client.get('/api/admin/day-closings'),
         _client.get('/api/admin/slot-bookings'),
         _client.get('/api/admin/settings'),
+        _client.get('/api/admin/players'),
       ]);
 
       _transactions = (results[0] as List<dynamic>)
@@ -96,6 +101,10 @@ class ApiAdminRepository extends AdminRepository {
         _settings =
             ApiMappers.settingsFromJson(results[6] as Map<String, dynamic>);
       }
+      _players = (results[7] as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(ApiMappers.playerFromJson)
+          .toList();
     } catch (e) {
       _errorMessage = e.toString();
     } finally {
@@ -146,12 +155,14 @@ class ApiAdminRepository extends AdminRepository {
     String? id,
     required String name,
     required ProductCategory category,
+    ProductSaleType saleType = ProductSaleType.sell,
     required int price,
     required int stockQty,
   }) async {
     final body = {
       'name': name.trim(),
       'category': ApiMappers.categoryToApi(category),
+      'saleType': ApiMappers.saleTypeToApi(saleType),
       'price': price,
       'stockQty': stockQty,
     };
@@ -165,6 +176,13 @@ class ApiAdminRepository extends AdminRepository {
       _products.insert(0, ApiMappers.productFromJson(json));
       notifyListeners();
     }
+  }
+
+  @override
+  Future<void> deleteProduct(String productId) async {
+    await _client.delete('/api/admin/products/$productId');
+    _products.removeWhere((p) => p.id == productId);
+    notifyListeners();
   }
 
   @override
@@ -266,6 +284,26 @@ class ApiAdminRepository extends AdminRepository {
     if (idx != -1) {
       _slotBookings[idx] = updated;
     }
+    notifyListeners();
+  }
+
+  @override
+  Future<void> addPlayer(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    final json = await _client.post(
+      '/api/admin/players',
+      body: {'name': trimmed},
+    ) as Map<String, dynamic>;
+    _players.insert(0, ApiMappers.playerFromJson(json));
+    _players.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    notifyListeners();
+  }
+
+  @override
+  Future<void> removePlayer(String playerId) async {
+    await _client.delete('/api/admin/players/$playerId');
+    _players.removeWhere((p) => p.id == playerId);
     notifyListeners();
   }
 
